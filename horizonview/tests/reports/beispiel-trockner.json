@@ -1,0 +1,15 @@
+{
+  "format": "horizonview-device",
+  "version": 1,
+  "app": "0.9.41",
+  "card": "appliance",
+  "brand": "Beispiel",
+  "kind": "trockner",
+  "note": "Erfundene Datei als Muster. Mit expect steht hier, was die Karte finden soll.",
+  "expect": { "state": "sensor.g1", "end": "sensor.g2" },
+  "entities": [
+    {"id":"sensor.g1","platform":"beispiel","key":"operation_state","class":"enum","state":"run","options":["ready","run","finished"]},
+    {"id":"sensor.g2","platform":"beispiel","key":"program_finish_time","class":"timestamp","state":"time"},
+    {"id":"switch.g3","platform":"beispiel","key":"child_lock","state":"off"}
+  ]
+}

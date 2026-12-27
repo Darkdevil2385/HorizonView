@@ -1,0 +1,26 @@
+name: Gerät melden / Report a device
+description: Ein Gerät wird nicht richtig erkannt
+title: "Gerät: "
+labels: ["gerät"]
+body:
+  - type: input
+    id: geraet
+    attributes:
+      label: "Marke und Modell / Brand and model"
+      description: "So genau wie möglich"
+    validations:
+      required: true
+  - type: textarea
+    id: datei
+    attributes:
+      label: "Datei aus „Gerät melden“ / File from “Report a device”"
+      description: "Hier hineinziehen oder den Text einfügen. Schau sie vorher kurz durch, sie ist hier für alle sichtbar. / Drop it here or paste the text. It will be public."
+    validations:
+      required: true
+  - type: textarea
+    id: fehlt
+    attributes:
+      label: "Was fehlt oder ist falsch? / What is missing or wrong?"
+      description: "Bitte keine Namen oder Adressen"
+    validations:
+      required: false

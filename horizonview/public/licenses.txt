@@ -1,0 +1,30 @@
+HorizonView enthält oder nutzt Teile anderer Projekte. Die vollen Lizenztexte der enthaltenen Teile stehen weiter unten.
+HorizonView includes or uses parts of other projects. The full licence texts of the included parts follow below.
+
+Material Design Icons (Pictogrammers), Apache License 2.0, https://pictogrammers.com/docs/general/license/
+Meteocons (Bas Milius), MIT License, https://github.com/basmilius/weather-icons
+Dynamic Weather Card (Teuchezh Nurbiy), MIT License, Vorbild für den Himmel der Wetter-Karte, https://github.com/teuchezh/dynamic-weather-card
+Manrope (The Manrope Project Authors), SIL Open Font License 1.1, https://github.com/sharanda/manrope
+Svelte, MIT License, https://github.com/sveltejs/svelte
+Home Assistant (Open Home Foundation), Apache License 2.0, einzelne Wörter in Übersetzungen, https://github.com/home-assistant/frontend
+home-assistant-js-websocket, Apache License 2.0, https://github.com/home-assistant/home-assistant-js-websocket
+Iconify, MIT License, https://github.com/iconify/iconify
+svelte-dnd-action, MIT License, https://github.com/isaacHagoel/svelte-dnd-action
+js-yaml, MIT License, https://github.com/nodeca/js-yaml
+ws, MIT License, https://github.com/websockets/ws
+hls.js (Dailymotion), Apache License 2.0, https://github.com/video-dev/hls.js
+MapLibre GL JS, BSD 3-Clause License, https://github.com/maplibre/maplibre-gl-js
+Kartenbilder: OpenFreeMap, © OpenMapTiles, Daten von OpenStreetMap, https://openfreemap.org
+Film- und Serienbilder: TMDB, https://www.themoviedb.org. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB geprüft oder zertifiziert.
+Filmschriftzüge: Fanart.tv, https://fanart.tv. Spielebilder: IGDB, https://www.igdb.com
+MapTiler (nur mit eigenem Schlüssel), https://www.maptiler.com/copyright/
+
+Wird erst bei Bedarf aus dem Internet geladen und ist nicht enthalten:
+MediaPipe (Google, freigestellte Bilder bei „Lichtpunkte“), Apache License 2.0, https://github.com/google-ai-edge/mediapipe
+Regenradar: Weather data by RainViewer, https://www.rainviewer.com. Nur für den privaten Gebrauch.
+Regenradar und Warnungen: Deutscher Wetterdienst, https://www.dwd.de
+Pollen, Luftwerte und UV: Weather data by Open-Meteo.com (CC BY 4.0), Daten von Copernicus CAMS, https://open-meteo.com. Ohne Vertrag nur nicht kommerziell.
+
+Das TMDB-Logo gehört TMDB und fällt nicht unter die Lizenz von HorizonView.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Namen und Marken gehören ihren Inhabern. HorizonView gehört nicht zu Home Assistant oder einem der genannten Hersteller.

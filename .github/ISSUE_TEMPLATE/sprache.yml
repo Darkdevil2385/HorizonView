@@ -1,0 +1,33 @@
+name: Übersetzung einreichen / Submit a translation
+description: Eine weitere Sprache oder bessere Texte
+title: "Sprache: "
+labels: ["sprache"]
+body:
+  - type: textarea
+    id: datei
+    attributes:
+      label: "Sprachdatei / Language file"
+      description: "Hier hineinziehen, z. B. fr.json / Drop it here, e.g. fr.json"
+    validations:
+      required: true
+  - type: input
+    id: stand
+    attributes:
+      label: "Übersetzte Texte / Translated texts"
+      description: "Füllt HorizonView von selbst aus. / Filled in by HorizonView."
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: "Version"
+      description: "Steht in den Einstellungen ganz unten"
+    validations:
+      required: false
+  - type: textarea
+    id: hinweis
+    attributes:
+      label: "Hinweise / Notes"
+      description: "z. B. wo du unsicher bist / e.g. where you are unsure"
+    validations:
+      required: false

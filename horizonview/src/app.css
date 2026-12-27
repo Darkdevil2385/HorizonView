@@ -1,0 +1,715 @@
+/* Aurora: alle Farben, Rundungen und Abstände stehen hier. Karten benutzen nur diese Variablen. */
+:root {
+	--font: 'Manrope Variable', system-ui, sans-serif;
+	--accent: #83ead1;
+	--on-accent: #172531;
+	--fg: #fff;
+	--dim: #e5e3eec4;
+	--panel-0: #ffffff10;
+	--panel: var(--panel-0);
+	--box: #ffffff16;
+	--hover: #ffffff24;
+	--line: #ffffff1c;
+	--rail: #252b3a;
+	--sheet: #2b2c3bf5;
+	--lit: linear-gradient(125deg, #fffdfa, #eeeef5);
+	--lit-fg: #242633;
+	--lit-dim: #555669;
+	--lit-box: #191c3014;
+	--amber: #ffcf61;
+	--hot: #ffae60;
+	--cold: #86cfff;
+	--good: #5fdc9c;
+	--warn: #ffc45c;
+	--bad: #ff7d7d;
+	/* `--vw` steht fest, wenn das Dashboard für einen bestimmten Bildschirm eingerichtet ist */
+	--gap: clamp(12px, var(--vw, 1vw), 17px);
+	--pad: clamp(14px, calc(var(--vw, 1vw) * 1.1), 19px);
+	--round: 23px;
+	--round-s: 15px;
+	--blur-0: blur(26px);
+	--blur: var(--blur-0);
+	--milk-blur: blur(34px) saturate(1.4);
+	/* Breite des Menüs an der Seite. Was es an welchem Rand belegt, steht in --side, --right, --top und --bottom. */
+	--bar: 104px;
+	--side: 0px;
+	--right: 0px;
+	--top: 0px;
+	--bottom: 0px;
+	--edge: clamp(14px, calc(var(--vw, 1vw) * 1.6), 28px);
+	--milk: #2a2d3ea8;
+	--veil: #12142473;
+	--drawer: clamp(300px, calc(var(--vw, 1vw) * 24), 390px);
+	--shadow-0: 0 6px 24px #100f2212;
+	--shadow: var(--shadow-0);
+	/* Für die Stile der Karten, siehe lib/design.ts */
+	--milk-from: #ffffff38;
+	--milk-to: #ffffff17;
+	--milk-rim: #ffffff42;
+	--lift: -5px -5px 14px #ffffff12, 7px 9px 20px #0000005c;
+	color-scheme: dark;
+}
+:root.mid {
+	--drawer: clamp(330px, calc(var(--vw, 1vw) * 29), 460px);
+}
+:root.wide {
+	--drawer: clamp(440px, calc(var(--vw, 1vw) * 42), 700px);
+}
+:root.light {
+	--accent: #006658;
+	--on-accent: #fff;
+	--fg: #172137;
+	--dim: #414b61;
+	--panel-0: #ffffff70;
+	--box: #ffffff80;
+	--hover: #ffffffc0;
+	--line: #ffffff90;
+	--rail: #f2ecf6;
+	--sheet: #f3eef5f7;
+	--milk: #fbf8fda3;
+	--veil: #dfe3ee80;
+	--milk-from: #ffffffd9;
+	--milk-to: #ffffff8c;
+	--milk-rim: #fff;
+	--lift: -5px -5px 14px #ffffffd0, 7px 9px 20px #5f6a8a52;
+	--lit: linear-gradient(125deg, #fff, #f8f7fc);
+	--good: #0f7a45;
+	--warn: #8a5a00;
+	--bad: #b3261e;
+	--hot: #c2620c;
+	--cold: #1668a8;
+	color-scheme: light;
+}
+/* Farbwelten: `--w-…` und `--bright` kommen aus lib/layout/worlds.ts, je für dunkel und hell */
+:root.world {
+	--accent: var(--w-accent);
+	--on-accent: #071829;
+	--fg: #f7fbff;
+	--dim: #d2dbe9;
+	--line: #ffffff23;
+	--panel-0: #ffffff0e;
+	--box: #ffffff14;
+	--rail: var(--w-rail);
+	--sheet: color-mix(in srgb, var(--w-rail) 96%, transparent);
+	--milk: color-mix(in srgb, var(--w-rail) 66%, transparent);
+	--veil: color-mix(in srgb, var(--w-bg) 45%, transparent);
+	--shadow-0: 0 10px 32px #060e2624;
+	--off: #838999;
+	--bad: #ff9c9c;
+}
+:root.world.light {
+	--on-accent: #fff;
+	--fg: #142238;
+	--dim: #47556a;
+	--line: #ffffffbd;
+	--panel-0: #ffffff82;
+	--box: #ffffff90;
+	--shadow-0: 0 10px 32px #33486910;
+	--bad: #b3261e;
+}
+:root.dense {
+	--gap: 10px;
+	--pad: 12px;
+	--round: 18px;
+}
+
+/* Größe des ganzen Dashboards, einstellbar. Am Handy zählt die Schriftgröße des Geräts. */
+@media (min-width: 821px) {
+	:root {
+		zoom: var(--scale, 0.9);
+	}
+	/* Die Ziehhilfe setzt beim Verschieben echte Bildschirmpunkte */
+	#dnd-action-dragged-el {
+		zoom: calc(1 / var(--scale, 0.9));
+	}
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+html,
+body,
+#app {
+	height: 100%;
+}
+body {
+	font: 500 14px/1.4 var(--font);
+	color: var(--fg);
+	background: #1a1b27;
+	overflow: hidden;
+	-webkit-tap-highlight-color: transparent;
+}
+.light body {
+	background: #dfe3ee;
+}
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background:
+		radial-gradient(ellipse at 2% 5%, #698cb6ba, transparent 46%),
+		radial-gradient(ellipse at 79% 4%, #71353f8a, transparent 54%),
+		radial-gradient(ellipse at 90% 83%, #af672963, transparent 42%),
+		linear-gradient(125deg, #1c2a48, #141526 58%, #231824);
+}
+.light body::before {
+	background: linear-gradient(120deg, #bdd5ec, #fce7dc 80%, #ffcbaa);
+}
+.world body {
+	background: var(--w-bg);
+}
+.world body::before {
+	background:
+		radial-gradient(ellipse at 2% 2%, var(--w-left), transparent 61%),
+		radial-gradient(ellipse at 98% 24%, var(--w-right), transparent 59%),
+		radial-gradient(ellipse at 65% 110%, var(--w-bottom), transparent 57%);
+}
+.own-wall body::before {
+	background: var(--wall);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+button {
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	text-align: inherit;
+}
+button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+h1 {
+	font-size: clamp(22px, calc(var(--vw, 1vw) * 1.9), 32px);
+	font-weight: 650;
+	letter-spacing: -0.04em;
+	line-height: 1.15;
+}
+h2 {
+	font-size: 18px;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+}
+h3 {
+	font-size: 14px;
+	font-weight: 700;
+}
+small,
+.dim {
+	color: var(--dim);
+	font-size: 12px;
+}
+b {
+	font-weight: 700;
+}
+svg {
+	flex: none;
+}
+
+/* Bausteine */
+.glass {
+	background: var(--panel);
+	border: var(--rim-width, 1px) solid var(--rim, var(--line));
+	border-radius: var(--round);
+	box-shadow: inset 0 1px #ffffff08, var(--shadow);
+	backdrop-filter: var(--blur);
+}
+/*
+ * Hinter den Karten liegt nur der Hintergrund. Ein Farbverlauf sieht unscharf genauso aus wie scharf,
+ * die Unschärfe kostet dann nur und kann flackern, sobald sich daneben etwas bewegt.
+ */
+:root:not(.wall-image) main .glass {
+	backdrop-filter: none;
+}
+.flex {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+.between {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-width: 0;
+}
+.stack {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+	min-width: 0;
+}
+.cut {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+.grow {
+	flex: 1;
+	min-width: 0;
+}
+.big {
+	font-size: clamp(24px, calc(var(--vw, 1vw) * 2), 32px);
+	font-weight: 700;
+	letter-spacing: -0.04em;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+.label {
+	font-size: 11px;
+	font-weight: 750;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--dim);
+}
+.round {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--box);
+	font-size: 20px;
+	transition: background 0.18s, transform 0.18s;
+}
+button.round:hover {
+	background: var(--hover);
+}
+button.round:active {
+	transform: scale(0.94);
+}
+.round.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.round.s {
+	width: 32px;
+	height: 32px;
+	font-size: 17px;
+}
+.btn {
+	color: inherit;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 9px 16px;
+	border-radius: 14px;
+	background: var(--box);
+	font-weight: 650;
+	font-size: 13px;
+	transition: background 0.18s;
+}
+.btn:hover:not(:disabled) {
+	background: var(--hover);
+}
+.btn.primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.btn.bad {
+	color: var(--bad);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 10px;
+	border-radius: 20px;
+	background: var(--box);
+	font-size: 12px;
+	font-weight: 650;
+	white-space: nowrap;
+}
+button.chip.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.line {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	padding: 9px 0;
+	width: 100%;
+	min-width: 0;
+}
+.line + .line {
+	border-top: 1px solid var(--line);
+}
+.seg {
+	display: flex;
+	gap: 4px;
+	padding: 5px;
+	border-radius: 24px;
+	background: var(--box);
+}
+.seg > button {
+	flex: 1;
+	min-width: 0;
+	min-height: 32px;
+	padding: 4px 8px;
+	border-radius: 20px;
+	text-align: center;
+	font-size: 12px;
+	font-weight: 650;
+}
+.seg > button.on {
+	background: var(--tone, var(--accent));
+	color: var(--on-tone, var(--on-accent));
+}
+.field {
+	width: 100%;
+	min-height: 42px;
+	padding: 9px 13px;
+	border: 1px solid var(--line);
+	border-radius: 13px;
+	background: var(--box);
+}
+::placeholder {
+	color: var(--dim);
+	opacity: 0.75;
+}
+textarea.field {
+	resize: vertical;
+	min-height: 90px;
+}
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	padding: 18px 10px;
+	text-align: center;
+	color: var(--dim);
+	font-size: 13px;
+}
+.empty svg {
+	font-size: 26px;
+}
+
+/* Abschnitt in einem Fenster */
+.sheet {
+	display: grid;
+	gap: 10px;
+	padding: 15px;
+	border-radius: 18px;
+}
+.sheet > * {
+	min-width: 0;
+}
+
+/* Zwei Spalten, sobald das Fenster breit genug ist und die zweite etwas enthält */
+.cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+.cols > .stack:not(:has(*)) {
+	display: none;
+}
+@container window (min-width: 620px) {
+	.cols:has(> .stack:nth-child(2) > *, > :not(.stack):nth-child(2)) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+}
+
+/* Leuchtrahmen, Farben kommen als --glow und --glow2 von der Karte */
+.glow {
+	position: relative;
+}
+.glow::before {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	z-index: 1;
+	border-radius: inherit;
+	pointer-events: none;
+	border: 2px solid var(--glow);
+	box-shadow: 0 0 22px var(--glow);
+}
+.bare.glow {
+	border-radius: var(--round);
+}
+.glow.pulse::before {
+	animation: glow-pulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes glow-pulse {
+	from {
+		opacity: 0.15;
+	}
+	to {
+		border-color: var(--glow2);
+		box-shadow: 0 0 26px var(--glow2);
+	}
+}
+@property --turn {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+.glow.run::before {
+	padding: 3px;
+	border: 0;
+	box-shadow: none;
+	background: conic-gradient(from var(--turn), transparent 8%, var(--glow) 28%, var(--glow2) 42%, transparent 60%);
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	animation: glow-turn 3.2s linear infinite;
+}
+@keyframes glow-turn {
+	to {
+		--turn: 360deg;
+	}
+}
+
+/* Schieberegler: Füllung über --v (0 bis 100) */
+input[type='range'] {
+	appearance: none;
+	width: 100%;
+	height: 26px;
+	background: none;
+	cursor: pointer;
+	touch-action: pan-y;
+}
+input[type='range']::-webkit-slider-runnable-track {
+	height: 8px;
+	border-radius: 8px;
+	background: var(--track, linear-gradient(90deg, var(--accent) calc(var(--v, 0) * 1%), var(--box) 0));
+}
+input[type='range']::-moz-range-track {
+	height: 8px;
+	border-radius: 8px;
+	background: var(--track, linear-gradient(90deg, var(--accent) calc(var(--v, 0) * 1%), var(--box) 0));
+}
+input[type='range']::-webkit-slider-thumb {
+	appearance: none;
+	width: 22px;
+	height: 22px;
+	margin-top: -7px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 2px 8px #0005;
+}
+input[type='range']::-moz-range-thumb {
+	width: 22px;
+	height: 22px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 2px 8px #0005;
+}
+
+/* Karten mit fester Höhe: Je weniger Platz, desto knapper (lib/layout/fit.ts). Was wegfällt, steht in der Karte. */
+.mini {
+	display: none;
+}
+[data-rolls] {
+	padding-right: 12px;
+}
+[data-fit~='1'] > :is([data-card], .inner) {
+	--pad: 12px;
+}
+[data-fit~='2'] > :is([data-card], .inner) {
+	--pad: 9px 12px;
+	line-height: 1.3;
+}
+[data-fit~='3'] > :is([data-card], .inner) {
+	--pad: 6px 10px;
+}
+[data-fit~='1'] :is(h2, h3) {
+	font-size: 15px;
+}
+[data-fit~='2'] :is(h2, h3) {
+	font-size: 13.5px;
+}
+[data-fit~='1'] .big {
+	font-size: 22px;
+}
+[data-fit~='2'] .big {
+	font-size: 18px;
+}
+[data-fit~='1'] .round {
+	width: 34px;
+	height: 34px;
+	font-size: 18px;
+}
+[data-fit~='2'] .round {
+	width: 28px;
+	height: 28px;
+	font-size: 16px;
+}
+[data-fit~='3'] .round {
+	width: 25px;
+	height: 25px;
+	font-size: 14px;
+}
+[data-fit~='2'] small {
+	font-size: 11px;
+}
+[data-fit~='1'] .btn {
+	min-height: 32px;
+	padding: 5px 11px;
+}
+[data-fit~='2'] .btn {
+	min-height: 28px;
+	padding: 3px 9px;
+	font-size: 12px;
+}
+[data-fit~='1'] .chip {
+	padding: 3px 9px;
+}
+[data-fit~='1'] .line {
+	padding: 5px 0;
+}
+[data-fit~='2'] .line {
+	padding: 2px 0;
+}
+[data-fit~='1'] .field {
+	min-height: 32px;
+	padding: 4px 10px;
+}
+[data-fit~='1'] .seg {
+	padding: 3px;
+}
+[data-fit~='1'] .seg > button {
+	min-height: 26px;
+}
+[data-fit~='1'] .empty {
+	padding: 4px;
+	gap: 3px;
+}
+[data-fit~='3'] .empty svg {
+	display: none;
+}
+
+/* Eingeschaltet: helle Fläche, dunkle Schrift */
+.lit {
+	--fg: var(--lit-fg);
+	--dim: var(--lit-dim);
+	--box: var(--lit-box);
+	--hover: #191c3024;
+	--line: #3a384819;
+	--accent: var(--lit-accent, #0a7d69);
+	--on-accent: #fff;
+	--hot: #c2620c;
+	--cold: #1668a8;
+	--good: #0f7a45;
+	--warn: #8a5a00;
+	--bad: #b3261e;
+	color: var(--lit-fg);
+	background: var(--lit);
+}
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #8888 transparent;
+}
+
+@media (max-width: 1320px) {
+	:root:not(.sized) {
+		--bar: 92px;
+	}
+}
+/* Für einen festen Bildschirm eingerichtet: Der zählt, nicht dieser hier */
+:root.narrow {
+	--bar: 92px;
+}
+@media (min-width: 821px) {
+	:root.nav-left {
+		--side: calc(var(--bar) * var(--nav, 1));
+	}
+	:root.nav-right {
+		--right: calc(var(--bar) * var(--nav, 1));
+	}
+	:root.nav-top {
+		--top: calc(82px * var(--nav, 1));
+	}
+	:root.nav-bottom {
+		--bottom: calc(82px * var(--nav, 1));
+	}
+	:root.nav-icons {
+		--bar: 80px;
+	}
+	:root.nav-icons.nav-top {
+		--top: calc(66px * var(--nav, 1));
+	}
+	:root.nav-icons.nav-bottom {
+		--bottom: calc(66px * var(--nav, 1));
+	}
+	/* Name neben dem Symbol */
+	:root.nav-beside {
+		--bar: 230px;
+	}
+	:root.nav-beside.nav-top {
+		--top: calc(66px * var(--nav, 1));
+	}
+	:root.nav-beside.nav-bottom {
+		--bottom: calc(66px * var(--nav, 1));
+	}
+	/* Nur der Knopf */
+	:root.nav-button.nav-bottom {
+		--bottom: 54px;
+	}
+	/* Am Rand anliegend fällt der Abstand weg */
+	:root.nav-edge.nav-top {
+		--top: calc(68px * var(--nav, 1));
+	}
+	:root.nav-edge.nav-bottom {
+		--bottom: calc(68px * var(--nav, 1));
+	}
+	:root.nav-edge:is(.nav-beside, .nav-icons).nav-top {
+		--top: calc(54px * var(--nav, 1));
+	}
+	:root.nav-edge:is(.nav-beside, .nav-icons).nav-bottom {
+		--bottom: calc(54px * var(--nav, 1));
+	}
+}
+@media (max-width: 820px) {
+	:root {
+		--round: 20px;
+	}
+}
+
+/* Sparsam: für Wandtablets, die Unschärfe und Bewegung bremsen */
+:root.low {
+	--blur-0: none;
+	--milk-blur: none;
+	--panel-0: #ffffff17;
+	--shadow-0: 0 0 #0000;
+	--milk: var(--sheet);
+}
+:root.low.light {
+	--panel-0: #ffffffa8;
+	--shadow-0: 0 0 #0000;
+}
+:root.low *,
+:root.low *::before,
+:root.low *::after {
+	animation: none !important;
+	transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

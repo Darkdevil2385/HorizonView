@@ -1,0 +1,30 @@
+name: HorizonView
+version: 1.0.0
+slug: horizonview
+url: https://github.com/Darkdevil2385/HorizonView
+description: Dashboard für Home Assistant – im Browser gestaltet, mit und ohne YAML
+arch:
+  - aarch64
+  - amd64
+init: false
+panel_icon: mdi:eye-circle-outline
+panel_title: HorizonView
+# Ansehen darf jeder Benutzer, ändern nur ein Admin (prüft der Server selbst)
+panel_admin: false
+apparmor: true
+ingress: true
+# Eigener Port in HA und Benutzerliste für die Admin-Prüfung
+hassio_api: true
+homeassistant_api: true
+watchdog: http://[HOST]:[PORT:8099]/hv/health
+# Für Wandtablets ohne Seitenleiste. Leer = nur über Home Assistant erreichbar
+ports:
+  8099/tcp: null
+# PIN vergessen: einschalten, neu starten, wieder ausschalten
+options:
+  reset_pin: false
+schema:
+  reset_pin: bool
+# Nur zum Lesen: alte Horizon-Dateien aus /share/horizon
+map:
+  - share:ro

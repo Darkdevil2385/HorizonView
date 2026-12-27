@@ -1,0 +1,38 @@
+{
+	"name": "horizonview",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build && vite build --config vite.server.config.ts",
+		"addon": "npm run build && node scripts/addon.mjs",
+		"weitergabe": "npm run build && node scripts/addon.mjs --weitergabe",
+		"sprachen": "node scripts/languages.mjs",
+		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@fontsource-variable/manrope": "^5.3.2",
+		"@iconify-json/mdi": "^1.2.3",
+		"@iconify/svelte": "^5.2.5",
+		"@resvg/resvg-js": "^2.6.2",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tsconfig/svelte": "^5.0.9",
+		"@types/js-yaml": "^4.0.9",
+		"@types/node": "^26.6.12",
+		"@types/ws": "^8.18.2",
+		"hls.js": "^1.7.5",
+		"home-assistant-js-websocket": "^9.11.0",
+		"js-yaml": "^4.3.3",
+		"maplibre-gl": "^6.23.1",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"svelte-dnd-action": "^0.9.82",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2",
+		"ws": "^8.23.4"
+	}
+}

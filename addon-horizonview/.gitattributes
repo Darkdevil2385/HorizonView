@@ -1,0 +1,2 @@
+app/** -diff linguist-generated
+*.sh text eol=lf

@@ -1,0 +1,57 @@
+import { expect, it, vi } from 'vitest';
+import { cards } from '../src/cards';
+import { EASY, EASY_CARDS, EASY_DESIGN } from '../src/editor/easy';
+import { ha } from '../src/lib/ha/ha.svelte';
+import { allCardsFields, designFields } from '../src/editor/designFields';
+import { cardsOf } from '../src/lib/layout/free';
+import { starterDashboard, starterPages, starterRooms } from '../src/lib/layout/starter';
+
+vi.hoisted(() => {
+	const g = globalThis as any;
+	Object.defineProperty(g, 'localStorage', { value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true });
+	g.matchMedia = () => ({ matches: false, addEventListener() {} });
+	g.location ??= { search: '', pathname: '/', origin: 'http://x', hash: '' };
+});
+
+it('„Einfach“ nennt nur Felder, die es gibt, und nie mehr als sechs', () => {
+	for (const [type, keys] of Object.entries(EASY)) {
+		const known = cards.find((c) => c.type === type)!.fields.map((f) => f.key);
+		expect(keys.filter((k) => !known.includes(k)), type).toEqual([]);
+		expect(keys.length).toBeLessThanOrEqual(6);
+	}
+	expect(EASY_DESIGN.every((k) => designFields.some((f) => f.key === k))).toBe(true);
+	expect(EASY_CARDS.every((k) => allCardsFields.some((f) => f.key === k))).toBe(true);
+	// Karten ohne eigene Liste sind von sich aus kurz
+	expect(cards.filter((c) => !EASY[c.type] && c.fields.filter((f) => !f.advanced).length > 5).map((c) => c.type)).toEqual([]);
+});
+
+const home = (states: Record<string, object>, areas: [string, string][] = [], inArea: [string, string][] = []) => {
+	ha.update(Object.fromEntries(Object.entries(states).map(([id, attributes]) => [id, { entity_id: id, state: '1', attributes, last_changed: '', last_updated: '', context: {} }])) as any);
+	ha.areas = areas.map(([area_id, name]) => ({ area_id, name })) as any;
+	ha.registry = new Map(inArea.map(([entity_id, area_id]) => [entity_id, { entity_id, area_id }])) as any;
+};
+it('leeres Home Assistant ergibt eine leere Startseite', () => {
+	home({});
+	expect([starterRooms(), starterPages()]).toEqual([[], []]);
+	const d = starterDashboard('a', 'A');
+	expect([d.views.length, cardsOf(d.views[0]).length, d.views[0].rows.length]).toEqual([1, 0, 1]);
+});
+it('baut nur gewählte Räume und Seiten', () => {
+	home({ 'light.a': {}, 'climate.a': {}, 'cover.a': {} }, [['wz', 'Wohnzimmer'], ['kue', 'Küche'], ['leer', 'Keller']], [['light.a', 'wz'], ['cover.a', 'kue']]);
+	expect(starterRooms().map((r) => [r.name, r.count])).toEqual([['Wohnzimmer', 1], ['Küche', 1]]);
+	expect(starterPages().map((p) => p.key)).toEqual(['light', 'climate', 'cover']);
+	const d = starterDashboard('a', 'A', { rooms: ['kue'], pages: ['cover'], look: { mode: 'dark', card: { alpha: 0 } } });
+	expect(d.views.map((v) => v.name)).toEqual(['Start', 'Rollos']);
+	expect(cardsOf(d.views[0]).map((c) => c.config.area)).toEqual(['kue']);
+	expect(d.look).toMatchObject({ mode: 'dark', effects: 'full', card: { alpha: 0 } });
+});
+it('Energie nur mit Leistung in Watt, nicht mit Zählern', () => {
+	home({ 'sensor.pv_power_total': { unit_of_measurement: 'kWh' } });
+	expect(starterPages()).toEqual([]);
+	home({ 'sensor.pv_power': { unit_of_measurement: 'W' } });
+	expect(starterPages().map((p) => [p.key, p.rows[0].map((c) => c.config)])).toEqual([['energy', [{ solar: 'sensor.pv_power' }]]]);
+});
+it('Alarmanlage und Kameras teilen sich eine Seite', () => {
+	home({ 'camera.tuer': {}, 'camera.robo_map': {}, 'alarm_control_panel.haus': {} });
+	expect(starterPages().map((p) => [p.name, p.count, p.rows.map((r) => r.map((c) => c.type))])).toEqual([['Sicherheit', 2, [['alarm'], ['cameras']]]]);
+});

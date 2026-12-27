@@ -1,0 +1,6 @@
+configuration:
+  reset_pin:
+    name: "Remove PIN"
+    description: "Forgot the PIN of the tap protection? Turn this on, save and restart the add-on. Then turn it off again."
+network:
+  8099/tcp: "Optional: separate port for wall tablets without the sidebar, e.g. 8099"

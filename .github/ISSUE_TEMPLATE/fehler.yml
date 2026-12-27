@@ -1,0 +1,33 @@
+name: Fehler melden / Report a bug
+description: Etwas funktioniert nicht
+title: "Fehler: "
+labels: ["fehler"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: "Version"
+      description: "Steht in den Einstellungen ganz unten"
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: "Was passiert, und was hättest du erwartet? / What happens, what did you expect?"
+      description: "Am besten Schritt für Schritt"
+    validations:
+      required: true
+  - type: input
+    id: geraet
+    attributes:
+      label: "Gerät und Browser / Device and browser"
+      description: "z. B. Android-Tablet, Chrome"
+    validations:
+      required: false
+  - type: textarea
+    id: technik
+    attributes:
+      label: "Fehlermeldung / Error message"
+      description: "Füllt das Fehlerfenster von HorizonView von selbst aus. / Filled in by the error window of HorizonView."
+    validations:
+      required: false

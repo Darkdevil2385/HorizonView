@@ -1,0 +1,5 @@
+node_modules/
+horizonview/build/
+horizonview/data/
+horizonview/private/
+.env*

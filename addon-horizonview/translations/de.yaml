@@ -1,0 +1,6 @@
+configuration:
+  reset_pin:
+    name: "PIN entfernen"
+    description: "PIN des Tippschutzes vergessen? Einschalten, speichern und das Add-on neu starten. Danach wieder ausschalten."
+network:
+  8099/tcp: "Optional: eigener Port für Wandtablets ohne Seitenleiste, z. B. 8099"
