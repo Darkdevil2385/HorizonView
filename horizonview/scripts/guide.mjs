@@ -1,6 +1,6 @@
 /**
  * Macht die Bilder für den Leitfaden: startet das Paket für andere, öffnet darin die Vorschau mit Beispieldaten in Edge
- * und fotografiert sie auf Deutsch und Englisch. Aufruf: `node scripts/guide.mjs [Teil eines Namens …]`
+ * und fotografiert sie auf Deutsch und Englisch. Aufruf: `node scripts/guide.mjs [Teil eines Namens …]`, bewegte Bilder mit `clip`
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import WebSocket from 'ws';
+import { animate } from './webp.mjs';
 
 const root = join(import.meta.dirname, '..');
 const app = join(root, '../horizonview-release/addon-horizonview/app');
@@ -87,6 +88,33 @@ const SHOTS = {
 	announce: { size: PC, run: `app.settings = { ...app.settings, announce: { on: true } }; ${open({ kind: 'announce' })}`, ...WINDOW },
 	first: { size: PC, run: 'ha.demo = false; app.panel = undefined; app.dash = undefined', bare: true }
 };
+/** Eine Karte allein im ganzen Fenster */
+const alone = (type, config) => `const v = app.dash.views[0]; const r = v.rows[0]; v.rows = [{ ...r, columns: [{ ...r.columns[0], cards: [{ id: 'film', type: '${type}', config: ${config} }] }] }]; css.textContent += '[data-card]{position:fixed!important;inset:0;z-index:99;border-radius:0!important} [data-card] .box{border-radius:0!important}'`;
+const dots = (fx, size, o) => ({ size, run: alone('particles', JSON.stringify({ height: size[1], fx })), ...o });
+const SMALL = [360, 170];
+const motif = (name) => ({ show: 'motif', one: { motif: { motif: name } } });
+/** Wie lange es dauert, siehe `lib/particles/motion.ts` */
+const ENTER = { sphere: 7.7, swirl: 2.9, rain: 4.2, scan: 4.7, galaxy: 6.4, wave: 6, burst: 4.6 };
+const LEAVE = { scatter: 2.4, fall: 3.3, wind: 3.4, hole: 2.7, fade: 2.4 };
+/**
+ * Bewegte Bilder, nur auf Wunsch mit `node scripts/guide.mjs clip`. `skip`: Sekunden vorweg, `secs`: Länge,
+ * `first`: mit dieser Sekunde beginnt der Film, damit er mit einem fertigen Bild anfängt. Ohne `text` gilt er für beide Sprachen.
+ */
+const CLIPS = {
+	'clip-hero': dots({ ...motif('eye'), enter: 'galaxy', leave: 'wind', hold: 2 }, [800, 340], { secs: 11.8, first: 6.8, fps: 12, quality: 62 }),
+	...Object.fromEntries(Object.entries(ENTER).map(([enter, s], i) => [`clip-enter-${enter}`, dots({ ...motif(['home', 'energy', 'music', 'car', 'light', 'rain', 'sun'][i]), enter, hold: 9 }, SMALL, { secs: s + 1.8, first: s })])),
+	...Object.fromEntries(Object.entries(LEAVE).map(([leave, s], i) => [`clip-leave-${leave}`, dots({ ...motif(['home', 'tree', 'moon', 'shield', 'snow'][i]), enter: 'swirl', leave, hold: 1.5 }, SMALL, { skip: 3.1, secs: s + 1.6 })])),
+	'clip-leave-stay': dots({ show: 'mix', items: ['home', 'sun', 'car'].map((m) => ({ motif: m })), enter: 'swirl', leave: 'stay', hold: 1.2 }, SMALL, { skip: 3.1, secs: 12 }),
+	'clip-photo': dots({ show: 'image', one: { image: { image: '/hv/media/planet.png', photo: true } }, enter: 'scan', leave: 'fade', hold: 3.5, real: true }, [560, 315], { secs: 11, first: 6.6, quality: 60 }),
+	'clip-text': dots({ show: 'text', one: { text: { text: 'HorizonView' } }, enter: 'rain', leave: 'fall', hold: 1.8, colors: ['#12ff96', '#36baff', '#ac36ff'] }, [560, 200], { secs: 9.7, first: 4.4 }),
+	'clip-saver': { size: [720, 450], text: true, secs: 10, first: 4.8, quality: 55, run: `app.dash.panel = { ...app.dash.panel, light: true, fx: ${JSON.stringify({ ...motif('moon'), enter: 'swirl', leave: 'scatter', hold: 4.5 })} }; app.saver = true` },
+	'clip-weather': { size: [760, 302], text: true, skip: 3, secs: 5, fps: 15, quality: 60, run: `ha.update = () => {}; const e = ha.get('weather.zuhause'); for (const s of ['rainy', 'snowy', 'lightning-rainy', 'sunny']) ha.entities.set('weather.' + s, { ...e, entity_id: 'weather.' + s, state: s }); const v = app.dash.views[0]; const r = v.rows[0]; const card = (s) => ({ id: 'w' + s, type: 'weather', config: { entity: 'weather.' + s, sky: 'live', forecast: 'none' } }); const col = (...cards) => ({ ...r.columns[0], id: 'c' + cards[0].id, span: undefined, cards }); v.rows = [{ ...r, columns: [col(card('rainy'), card('snowy')), col(card('lightning-rainy'), card('sunny'))] }]`, clip: 'main .rows, main .content' },
+	'clip-energy': { size: [900, 700], text: true, skip: 2, secs: 5, fps: 15, quality: 60, run: `const c = app.dash.views[10].rows[0].columns[0].cards[0]; const v = app.dash.views[0]; const r = v.rows[0]; v.rows = [{ ...r, columns: [{ ...r.columns[0], cards: [c] }] }]`, clip: '[data-card=energy]' }
+};
+/** Angehaltene Uhr: Alles Bewegte geht nur auf Kommando weiter, so ruckelt der Film nicht */
+const CLOCK = `let t = performance.now(); let id = 1e6; const wait = new Map(); performance.now = () => t;
+	window.requestAnimationFrame = (f) => (wait.set(++id, f), id); const stop = window.cancelAnimationFrame.bind(window); window.cancelAnimationFrame = (i) => (wait.delete(i) || stop(i));
+	window.filmStep = (ms) => { t += ms; const now = [...wait.values()]; wait.clear(); for (const f of now) f(t); for (const a of document.getAnimations()) try { a.pause(); a.currentTime = (a.currentTime ?? 0) + ms; } catch {} };`;
 const SCREEN = { off: 5, brightness: 100, night: { on: true, from: '22:00', to: '06:00', off: 1, brightness: 40 } };
 const STATE = { url: 'http://192.168.178.20:8099/', shown: '192.168.178.20:8099', keyboard: 'touch', screen: SCREEN, ways: { screen: 'gnome', light: 'ddc', sound: 'wpctl' }, full: true, version: JSON.parse(readFileSync(join(root, '../horizonview-kiosk/package.json'), 'utf8')).version, ip: '192.168.178.44', sound: { volume: 40, muted: false, output: 'hdmi', outputs: [{ id: 'hdmi', name: 'HDMI' }, { id: 'usb', name: 'USB' }] }, link: { status: 'on', code: '' } };
 const KIOSK = {
@@ -145,6 +173,53 @@ const blank = async () => tab((await (await fetch(`http://${devtools}/json/new?a
 
 const failed = [];
 let made = 0;
+/** Vorschau öffnen und so einrichten, wie das Bild es braucht */
+async function prepare(page, name, s, lang) {
+	await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: s.light ? 'light' : 'dark' }] });
+	await page.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?demo=1&lang=${lang}&bild=${name}` });
+	for (let i = 0; i < 60 && !(await page.js(`return location.search.includes('bild=${name}') && Boolean(window.horizonviewDemo?.app.dash)`).catch(() => false)); i++) await wait(150);
+	if (s.secs) await page.js(CLOCK);
+	await page.js(`const OWN_CSS = ${JSON.stringify(ownCss(lang))}; const { app, ha } = horizonviewDemo; const W = (ms) => new Promise((r) => setTimeout(r, ms));
+		app.dash.look.mode = '${s.light ? 'light' : 'dark'}'; app.dirty = false;
+		const css = document.createElement('style'); css.textContent = '.demo.chip${s.secs ? ', nav.dock, main header' : ''}{display:none!important}'; document.head.append(css);
+		${lang === 'en' ? "for (const v of app.dash.views) for (const r of v.rows) for (const k of r.columns) k.cards = k.cards.filter((c) => c.config.view !== 'classic');" : ''}
+		await W(400); ${s.run ?? ''}`);
+	await wait(900);
+}
+/** Bewegte Bilder: Uhr weiterstellen, fotografieren, zusammensetzen */
+async function film(jobs) {
+	const page = await blank();
+	for (const [lang, name] of jobs) {
+		const { fps = 12, quality = 58, skip = 0, first = 0, ...s } = CLIPS[name];
+		try {
+			await page.send('Emulation.setDeviceMetricsOverride', { width: s.size[0], height: s.size[1], deviceScaleFactor: 1, mobile: false });
+			await prepare(page, name, s, lang);
+			const step = 1000 / fps;
+			await page.js(`for (let ms = 0; ms < ${skip * 1000}; ms += ${step}) { filmStep(${step}); await new Promise((r) => setTimeout(r, 4)); }`);
+			const clip = await page.js(s.clip ? `const r = document.querySelector('${s.clip}').getBoundingClientRect(); return { x: Math.floor(r.x), y: Math.floor(r.y), width: Math.ceil(r.width), height: Math.min(innerHeight - Math.floor(r.y), Math.ceil(r.height)) }` : `return { x: 0, y: 0, width: ${s.size[0]}, height: ${s.size[1]} }`);
+			const files = [];
+			for (let i = 0; i < Math.round(s.secs * fps); i++) {
+				await page.js(`filmStep(${step})`);
+				// Bei vielen Fenstern bleibt ein Foto manchmal aus: nach vorn holen und noch einmal
+				let photo;
+				for (let tries = 0; !photo && tries < 5; tries++) {
+					if (tries) await page.send('Page.bringToFront');
+					photo = await Promise.race([page.send('Page.captureScreenshot', { format: 'webp', quality, clip: { ...clip, scale: 1 } }), wait(2500)]);
+				}
+				if (!photo) throw new Error('Kein Foto vom Browser');
+				files.push(Buffer.from(photo.data, 'base64'));
+			}
+			const turn = Math.round(first * fps);
+			const dir = join(out, s.text ? lang : 'fx');
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(join(dir, `${name}.webp`), animate([...files.slice(turn), ...files.slice(0, turn)], [clip.width, clip.height], step));
+			made++;
+		} catch (error) {
+			failed.push(`${lang}/${name}: ${error.message.split('\n')[0]}`);
+		}
+	}
+	page.close();
+}
 async function take(lang, names) {
 	const dir = join(out, lang);
 	mkdirSync(dir, { recursive: true });
@@ -153,15 +228,7 @@ async function take(lang, names) {
 		const s = SHOTS[name];
 		try {
 			await page.size(...s.size, s.mobile);
-			await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: s.light ? 'light' : 'dark' }] });
-			await page.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?demo=1&lang=${lang}&bild=${name}` });
-			for (let i = 0; i < 60 && !(await page.js(`return location.search.includes('bild=${name}') && Boolean(window.horizonviewDemo?.app.dash)`).catch(() => false)); i++) await wait(150);
-			await page.js(`const OWN_CSS = ${JSON.stringify(ownCss(lang))}; const { app, ha } = horizonviewDemo; const W = (ms) => new Promise((r) => setTimeout(r, ms));
-				app.dash.look.mode = '${s.light ? 'light' : 'dark'}'; app.dirty = false;
-				const css = document.createElement('style'); css.textContent = '.demo.chip{display:none!important}'; document.head.append(css);
-				${lang === 'en' ? "for (const v of app.dash.views) for (const r of v.rows) for (const k of r.columns) k.cards = k.cards.filter((c) => c.config.view !== 'classic');" : ''}
-				await W(400); ${s.run ?? ''}`);
-			await wait(900);
+			await prepare(page, name, s, lang);
 			if (s.full) {
 				await page.size(s.size[0], Math.min(3400, Math.max(500, await page.js(`return Math.ceil(Math.max(...[...document.querySelectorAll('[data-card]')].map((c) => c.getBoundingClientRect().bottom + scrollY)) + 24)`))));
 				await wait(500);
@@ -215,6 +282,15 @@ try {
 	// Je Sprache zwei Fenster nebeneinander, das hält den Rechner nicht auf und bleibt unter zwei Minuten
 	const parts = [names.filter((_, i) => i % 2 === 0), names.filter((_, i) => i % 2 === 1)];
 	await Promise.all(['de', 'en'].flatMap((lang) => parts.map((part) => take(lang, part))));
+	// Filme je nach Länge auf fünf Fenster verteilt
+	const films = only.length ? wanted(CLIPS).flatMap((name) => (CLIPS[name].text ? ['de', 'en'] : ['de']).map((lang) => [lang, name])) : [];
+	const lanes = Array.from({ length: 5 }, () => []).map((jobs) => ({ jobs, secs: 0 }));
+	for (const job of films.sort((a, b) => CLIPS[b[1]].secs - CLIPS[a[1]].secs)) {
+		const lane = lanes.sort((a, b) => a.secs - b.secs)[0];
+		lane.jobs.push(job);
+		lane.secs += CLIPS[job[1]].secs + 2;
+	}
+	await Promise.all(lanes.filter((l) => l.jobs.length).map((l) => film(l.jobs)));
 	await Promise.all(['de', 'en'].map((lang) => kiosk(lang, wanted(KIOSK))));
 } finally {
 	server.kill();

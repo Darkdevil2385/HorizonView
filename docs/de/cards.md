@@ -173,10 +173,14 @@ Bei **Stromverteilung** und **Kosten je Gerät** findet **Geräte suchen** im Re
 | **Text** | Überschrift oder Notiz |
 | **Webseite** | Eine andere Seite einbetten, z. B. Grafana |
 
+**Lichtpunkte**: Bilder, Texte und Symbole aus leuchtenden Punkten. Alle Effekte als Animation zeigt [Lichtpunkte und bewegte Effekte](effects.md).
+
+![Der Text HorizonView aus Lichtpunkten](../images/fx/clip-text.webp)
+
 Karten aus Home Assistant und HACS bindest du ebenfalls hier ein, siehe [Mit und ohne YAML](yaml.md).
 
 ## Dein Gerät ist von einer anderen Marke?
 
 Bei Auto, Haushaltsgerät, 3D-Drucker, Wallbox, Heizungsanlage, Garten, Netzwerk und Werbeblocker steht oben in den Einstellungen der Karte **Gerät wählen und Sensoren finden**. HorizonView erkennt die Sensoren daran, was sie sind, nicht am Namen. Was fehlt, wählst du darunter selbst.
 
-Weiter mit [Bedienen](use.md)
+Weiter mit [Lichtpunkte und bewegte Effekte](effects.md)

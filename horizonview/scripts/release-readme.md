@@ -15,6 +15,10 @@ A dashboard for Home Assistant that you design in the browser, with or without Y
 |---|---|
 | ![Energy](docs/images/en/page-energy.webp) | ![House](docs/images/en/page-house.webp) |
 
+[![Eye made of light dots](docs/images/fx/clip-hero.webp)](docs/en/effects.md)
+
+[Light dots and moving effects](docs/en/effects.md): pictures, texts and your own photos made of glowing dots, as a card or screensaver
+
 *All pictures show made-up devices, names and values.*
 
 ## Installation
@@ -29,7 +33,7 @@ You need Home Assistant OS or Supervised on a device with amd64 or aarch64.
 
 The [guide](docs/en/README.md) shows everything with pictures:
 
-[Getting started](docs/en/start.md) · [Editing](docs/en/edit.md) · [All cards](docs/en/cards.md) · [Everyday use](docs/en/use.md) · [All settings](docs/en/settings.md) · [Tablet on the wall](docs/en/wall.md) · [Linux app](docs/en/linux-app.md) · [With and without YAML](docs/en/yaml.md) · [Your own designs with CSS](docs/en/design.md) · [Translating](docs/en/translate.md) · [Help](docs/en/help.md)
+[Getting started](docs/en/start.md) · [Editing](docs/en/edit.md) · [All cards](docs/en/cards.md) · [Light dots and moving effects](docs/en/effects.md) · [Everyday use](docs/en/use.md) · [All settings](docs/en/settings.md) · [Tablet on the wall](docs/en/wall.md) · [Linux app](docs/en/linux-app.md) · [With and without YAML](docs/en/yaml.md) · [Your own designs with CSS](docs/en/design.md) · [Translating](docs/en/translate.md) · [Help](docs/en/help.md)
 
 ## Device not recognised?
 

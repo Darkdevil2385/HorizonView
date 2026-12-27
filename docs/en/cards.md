@@ -173,10 +173,14 @@ For **Power distribution** and **Cost per device**, **Find devices** in the **Co
 | **Text** | Heading or note |
 | **Web page** | Embed another page, e.g. Grafana |
 
+**Light dots**: pictures, texts and icons made of glowing dots. [Light dots and moving effects](effects.md) shows every effect as an animation.
+
+![The text HorizonView made of light dots](../images/fx/clip-text.webp)
+
 You also add cards from Home Assistant and HACS here, see [With and without YAML](yaml.md).
 
 ## Your device is from another brand?
 
 For car, appliance, 3D printer, wallbox, heating system, garden, network and ad blocker, the settings of the card start with **Choose a device and find its sensors**. HorizonView recognises sensors by what they are, not by their name. If something is missing, choose it below.
 
-Next: [Everyday use](use.md)
+Next: [Light dots and moving effects](effects.md)

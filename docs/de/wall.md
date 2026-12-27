@@ -24,7 +24,7 @@ Das geht mit jedem Tablet und Browser. Für einen Bildschirm mit Linux gibt es z
 
 ![Bildschirmschoner mit Uhr und Wetter](../images/de/saver.webp)
 
-Uhr, Datum, Wetter, Musik und Hinweise vor eigenen Fotos oder Lichtpunkten. Fotos lädst du hoch oder nimmst einen Ordner aus den Medien von Home Assistant. Nachts zeigt er auf Wunsch nur eine dunkle Uhr. Mit **Jetzt ansehen** probierst du ihn aus.
+Uhr, Datum, Wetter, Musik und Hinweise vor eigenen Fotos oder [Lichtpunkten](effects.md). Fotos lädst du hoch oder nimmst einen Ordner aus den Medien von Home Assistant. Nachts zeigt er auf Wunsch nur eine dunkle Uhr. Mit **Jetzt ansehen** probierst du ihn aus.
 
 ## Schutz und PIN
 

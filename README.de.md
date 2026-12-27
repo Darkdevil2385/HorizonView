@@ -15,6 +15,10 @@ Dashboard für Home Assistant, das du im Browser gestaltest, mit und ohne YAML.
 |---|---|
 | ![Energie](docs/images/de/page-energy.webp) | ![Haus](docs/images/de/page-house.webp) |
 
+[![Auge aus Lichtpunkten](docs/images/fx/clip-hero.webp)](docs/de/effects.md)
+
+[Lichtpunkte und bewegte Effekte](docs/de/effects.md): Bilder, Texte und eigene Fotos aus leuchtenden Punkten, als Karte oder Bildschirmschoner
+
 *Alle Bilder zeigen erfundene Geräte, Namen und Werte.*
 
 ## Installieren
@@ -29,7 +33,7 @@ Nötig ist Home Assistant OS oder Supervised auf einem Gerät mit amd64 oder aar
 
 Der [Leitfaden](docs/de/README.md) zeigt alles mit Bildern:
 
-[Anfangen](docs/de/start.md) · [Bearbeiten](docs/de/edit.md) · [Alle Karten](docs/de/cards.md) · [Bedienen](docs/de/use.md) · [Alle Einstellungen](docs/de/settings.md) · [Tablet an der Wand](docs/de/wall.md) · [Linux-App](docs/de/linux-app.md) · [Mit und ohne YAML](docs/de/yaml.md) · [Eigene Designs mit CSS](docs/de/design.md) · [Übersetzen](docs/de/translate.md) · [Hilfe](docs/de/help.md)
+[Anfangen](docs/de/start.md) · [Bearbeiten](docs/de/edit.md) · [Alle Karten](docs/de/cards.md) · [Lichtpunkte und bewegte Effekte](docs/de/effects.md) · [Bedienen](docs/de/use.md) · [Alle Einstellungen](docs/de/settings.md) · [Tablet an der Wand](docs/de/wall.md) · [Linux-App](docs/de/linux-app.md) · [Mit und ohne YAML](docs/de/yaml.md) · [Eigene Designs mit CSS](docs/de/design.md) · [Übersetzen](docs/de/translate.md) · [Hilfe](docs/de/help.md)
 
 ## Dein Gerät wird nicht erkannt?
 

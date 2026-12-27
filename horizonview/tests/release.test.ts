@@ -65,13 +65,13 @@ describe('Weitergabe', () => {
 		const pictures = (lang: string, name: string) => [...readFileSync(join(out, lang, name), 'utf8').matchAll(/images\/(\w+)\/([\w-]+)/g)].map((m) => [m[1], m[2]]);
 		for (const name of de) {
 			expect(pictures('en', name).map((x) => x[1])).toEqual(pictures('de', name).map((x) => x[1]));
-			for (const lang of ['de', 'en']) expect(pictures(lang, name).filter(([l]) => l !== lang)).toEqual([]);
+			for (const lang of ['de', 'en']) expect(pictures(lang, name).filter(([l]) => l !== lang && l !== 'fx')).toEqual([]);
 		}
 		for (const [lang, say] of [['de', (x: string) => x], ['en', (x: string) => en[x] ?? x]] as const) {
 			const text = readFileSync(join(out, lang, 'settings.md'), 'utf8');
 			expect(PAGES.filter((p) => !text.includes(`### ${say(p.name)}\n`)).map((p) => p.name)).toEqual([]);
 			const all = de.map((name) => readFileSync(join(out, lang, name), 'utf8')).join('');
-			expect(readdirSync(join(out, 'images', lang)).filter((file) => !all.includes(`/${file}`))).toEqual([]);
+			expect([lang, 'fx'].flatMap((d) => readdirSync(join(out, 'images', d))).filter((file) => !all.includes(`/${file}`))).toEqual([]);
 		}
 	});
 	it('die Meldeseite öffnet bei GitHub das passende Formular, sonst nur die Adresse', () => {

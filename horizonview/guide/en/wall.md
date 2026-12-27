@@ -24,7 +24,7 @@ This works with any tablet and browser. For a screen running Linux there is also
 
 ![Screensaver with clock and weather](../images/en/saver.webp)
 
-Clock, date, weather, music and hints in front of your own photos or light dots. Upload photos or choose a folder from the media of Home Assistant. At night it can show just a dark clock. Try it with **View now**.
+Clock, date, weather, music and hints in front of your own photos or [light dots](effects.md). Upload photos or choose a folder from the media of Home Assistant. At night it can show just a dark clock. Try it with **View now**.
 
 ## Protection and PIN
 
