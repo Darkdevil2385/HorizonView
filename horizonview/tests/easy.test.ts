@@ -1,4 +1,6 @@
 import { expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { clock, dayName, money, number, power } from '../src/lib/ha/format';
 import { cards } from '../src/cards';
 import { EASY, EASY_CARDS, EASY_DESIGN } from '../src/editor/easy';
 import { ha } from '../src/lib/ha/ha.svelte';
@@ -64,4 +66,31 @@ it('Energie nur mit Leistung in Watt, nicht mit Zählern', () => {
 it('Alarmanlage und Kameras teilen sich eine Seite', () => {
 	home({ 'camera.tuer': {}, 'camera.robo_map': {}, 'alarm_control_panel.haus': {} });
 	expect(starterPages().map((p) => [p.name, p.count, p.rows.map((r) => r.map((c) => c.type))])).toEqual([['Sicherheit', 2, [['alarm'], ['cameras']]]]);
+});
+
+it('Klimagerät ohne eigenen Fühler: Home Assistant meldet null, das Dashboard entsteht trotzdem', () => {
+	home({ 'climate.a': { current_temperature: null, temperature: null }, 'climate.b': { current_temperature: 21.4 }, 'weather.a': { temperature: null } });
+	expect('current_temperature' in ha.get('climate.a')!.attributes).toBe(false);
+	expect(starterDashboard('zuhause', 'Zuhause').climate).toBe('climate.b');
+	home({ 'climate.a': { current_temperature: null } });
+	expect(starterDashboard('zuhause', 'Zuhause').climate).toBeUndefined();
+});
+
+it('Ohne Wert steht ein Strich da', () => {
+	expect([number(null), number(undefined), number(Number.NaN), power(null), money(null), clock(new Date('')), dayName(new Date(''))]).toEqual(['–', '–', '–', '–', '– €', '–', '–']);
+	expect(number(0)).toBe('0');
+});
+
+it('Gleicher Stand meldet keine Änderung, auch mit null darin', () => {
+	const e = { entity_id: 'climate.a', state: 'heat', attributes: { current_temperature: null }, last_changed: '', last_updated: '', context: {} } as any;
+	let n = 0;
+	const stop = ha.onChange(() => n++);
+	ha.update({ 'climate.a': e });
+	ha.update({ 'climate.a': e });
+	stop();
+	expect(n).toBe(1);
+});
+
+it('Fehlerfänger und Ersatzanzeige heißen verschieden, sonst ruft Svelte die falsche auf', () => {
+	for (const file of ['Safe', 'CardView']) expect(readFileSync(`src/shell/${file}.svelte`, 'utf8')).not.toContain('onerror={failed}');
 });

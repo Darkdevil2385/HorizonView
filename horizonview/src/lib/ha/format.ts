@@ -28,15 +28,18 @@ const CLASS_STATES: Record<string, [on: string, off: string]> = {
 	connectivity: ['Verbunden', 'Getrennt'], lock: ['Offen', 'Verriegelt'], plug: ['Eingesteckt', 'Getrennt'], update: ['Update da', 'Aktuell']
 };
 
-export const number = (value: number, digits = 1) =>
-	value.toLocaleString(locale(), { maximumFractionDigits: digits });
+/** Ohne Wert ein Strich. Eine Anzeige darf nie daran scheitern, dass ein Gerät nichts meldet. */
+const none = (value: number | null | undefined): value is null | undefined => value === undefined || value === null || Number.isNaN(value);
+
+export const number = (value: number | null | undefined, digits = 1) =>
+	none(value) ? '–' : value.toLocaleString(locale(), { maximumFractionDigits: digits });
 
 /** 3,16 € */
-export const money = (value: number, unit = '€') => `${value.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${({ EUR: '€', USD: '$', GBP: '£' } as Record<string, string>)[unit] ?? (unit || '€')}`;
+export const money = (value: number | null | undefined, unit = '€') => `${none(value) ? '–' : value.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${({ EUR: '€', USD: '$', GBP: '£' } as Record<string, string>)[unit] ?? (unit || '€')}`;
 
 /** 1.259 W, ab 10 kW kürzer */
-export const power = (watts: number | undefined) =>
-	watts === undefined ? '–' : Math.abs(watts) >= 10_000 ? `${number(watts / 1000, 1)} kW` : `${number(watts, 0)} W`;
+export const power = (watts: number | null | undefined) =>
+	none(watts) ? '–' : Math.abs(watts) >= 10_000 ? `${number(watts / 1000, 1)} kW` : `${number(watts, 0)} W`;
 
 /** Namen für Zustände aus Home Assistant, siehe homeStates.svelte.ts */
 export const fromHome: { state?: (e: HassEntity) => string | undefined } = {};
@@ -92,10 +95,11 @@ export const daysUntil = (date: Date, now = new Date()) =>
 	Math.round((startOfDay(date).getTime() - startOfDay(now).getTime()) / DAY);
 
 export const clock = (date: Date | number) =>
-	new Date(date).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+	Number.isNaN(Number(date)) ? '–' : new Date(date).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export function dayName(date: Date, now = new Date()): string {
 	const days = daysUntil(date, now);
+	if (Number.isNaN(days)) return '–';
 	if (days === 0) return t('Heute');
 	if (days === 1) return t('Morgen');
 	if (days > 1 && days < 7) return date.toLocaleDateString(locale(), { weekday: 'long' });

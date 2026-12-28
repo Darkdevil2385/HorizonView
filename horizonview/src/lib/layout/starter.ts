@@ -85,7 +85,9 @@ export function starterDashboard(id: string, name: string, choice: Choice = {}):
 
 	const pages = starterPages().filter((p) => !choice.pages || choice.pages.includes(p.key));
 	const views: View[] = [start, ...pages.map((p) => view(p.name, p.icon, p.rows.map((cards) => row(cards.map((c) => column([c]))))))];
-	const next = { ...dashboard(id, name, views), weather: find('weather')[0], climate: find('climate')[0] };
+	// Für „Innen“ in der Kopfzeile: nur ein Gerät, das die Temperatur auch misst
+	const warm = find('climate').find((c) => ha.get(c)?.attributes.current_temperature !== undefined);
+	const next = { ...dashboard(id, name, views), weather: find('weather')[0], climate: warm };
 	Object.assign(next.look, choice.look);
 	return next;
 }

@@ -5,9 +5,10 @@
 	import { activeOnes, lightsOn, openLocks, openOnes } from '$lib/head';
 	import { house } from '$lib/house.svelte';
 	import { t } from '$lib/i18n';
-		import type { Config } from '$lib/types';
+	import type { Config } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { allCards } from '$lib/layout/tree';
+	import Safe from './Safe.svelte';
 
 	/** Kleine Marken mit dem, was im Haus gerade ist. Für die Kopfzeile und die Karte „Status-Leiste“. */
 	interface Props {
@@ -42,7 +43,8 @@
 </script>
 
 {#snippet info(icon: string, text: string, label: string, click: () => void, look = '', color: string | undefined = undefined)}<button class={['chip info', look]} style:--ink={color} aria-label={text && text !== label ? `${label}: ${text}` : label} title={label} onclick={click}><Icon name={icon} size={17} />{text}</button>{/snippet}
-{#each show as key (key)}
+<!-- Einzeln abgesichert: Meldet ein Gerät Unerwartetes, fehlt nur seine Marke -->
+{#each show as key (key)}<Safe name="Kopfzeile {key}">
 	{#if key === 'weather' && weather}{@render info('mdi:thermometer', `${t('Außen')} ${weather.attributes.temperature === undefined ? '–' : number(weather.attributes.temperature, 0)}°`, t('Temperatur draußen'), act('dash.weather', () => app.details(weather.entity_id)))}
 	{:else if key === 'climate' && climate}{@render info('mdi:home-thermometer-outline', `${t('Innen')} ${climate.attributes.current_temperature === undefined ? '–' : number(climate.attributes.current_temperature)}°`, t('Temperatur drinnen'), act('dash.climate', () => app.details(climate.entity_id)))}
 	{:else if key === 'persons' && people.length}
@@ -64,7 +66,7 @@
 	{:else if key === 'values'}
 		{#each values as v, i (i)}{@render info(v.icon || (v.entity ? iconOf(ha.get(v.entity), v.entity) : 'mdi:gesture-tap'), [v.name, v.entity && v.state !== false ? stateText(ha.get(v.entity)) : ''].filter(Boolean).join(' '), v.name || (v.entity ? nameOf(ha.get(v.entity), v.entity) : t('Aktion')), act('header.values', () => (v.action?.type ? app.run(v.action, v.entity) : app.details(v.entity))), tint(v) ? 'tinted' : '', tint(v))}{/each}
 	{:else if key === 'clock' && time}<time>{clock(app.now)}</time>{/if}
-{/each}
+</Safe>{/each}
 
 <style>
 	.info {

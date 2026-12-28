@@ -31,6 +31,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import PageLock from './shell/PageLock.svelte';
 	import Ringing from './shell/Ringing.svelte';
+	import Safe from './shell/Safe.svelte';
 	import StatusPage from './shell/StatusPage.svelte';
 
 	house.start();
@@ -166,20 +167,23 @@
 	{#if !seen || !app.boot}
 		<StatusPage />
 	{:else if !app.dash || app.setup}
-		<FirstStart />
+		<Safe name="Erster Start" loud><FirstStart /></Safe>
 	{:else}
-		<Navigation />
+		<Safe name="Menü"><Navigation /></Safe>
 		<main class={{ drawer: app.panel && !app.modal, editing: app.editing, burger: menu.button, away: menu.shape.place === 'right', under: menu.shape.place === 'bottom' }} inert={app.modal} {@attach pages} {@attach watchRoom} {@attach tapEmpty(app.tuneWall)}>
 			<div class="content" inert={guard.locked} style:width={sized && `${sized.width}px`} style:min-height={sized && `${sized.height}px`} style:zoom={sized && sized.shrink < 1 ? sized.shrink : undefined} style:max-width={app.dash.look.maxWidth ? `${app.dash.look.maxWidth}px` : undefined}>
-				<Header />
-				{#if app.view && guard.closed(app.view)}<PageLock view={app.view} />{:else}{#key app.view?.id}<Board />{/key}{/if}
+				<Safe name="Kopfzeile">
+					<Header />
+					{#snippet instead()}<div class="between spare"><h1>{app.view?.name}</h1>{#if ha.isAdmin && !app.editing}<button class="round" aria-label={t('Bearbeiten')} title={t('Bearbeiten')} onclick={() => guard.edit()}><Icon name="mdi:pencil-outline" /></button>{/if}</div>{/snippet}
+				</Safe>
+				{#if app.view && guard.closed(app.view)}<PageLock view={app.view} />{:else}{#key app.view?.id}<Safe name="Seite" loud><Board /></Safe>{/key}{/if}
 			</div>
 			{#if menu.button}<button class="round menu" inert={guard.locked && guard.config.lockPages === false} aria-label={t('Menü öffnen')} title={t('Menü öffnen')} aria-expanded={menu.open} onclick={() => (menu.open = true)}><Icon name="mdi:menu" /></button>{/if}
 		</main>
-		<Automation />
-		<Guarding />
-		<Ringing />
-		<Announcement />
+		<Safe name="Abläufe"><Automation /></Safe>
+		<Safe name="Schutz"><Guarding /></Safe>
+		<Safe name="Timer"><Ringing /></Safe>
+		<Safe name="Durchsage"><Announcement /></Safe>
 		{#if app.panel}<svelte:boundary onerror={(e) => (trouble.note(e, `Fenster ${app.panel?.kind}`), setTimeout(() => (app.panel = undefined)))}><Drawer />{#snippet failed()}{/snippet}</svelte:boundary>{/if}
 		{#if app.editing}<EditBar />{/if}
 		{#if ha.status !== 'ready'}<div class="offline chip"><Icon name="mdi:wifi-off" />{t('Verbindung unterbrochen, neuer Versuch läuft')}</div>{/if}
@@ -204,6 +208,9 @@
 		min-height: 100%;
 		display: flex;
 		flex-direction: column;
+	}
+	.spare {
+		margin-bottom: 20px;
 	}
 	/* Neben der Kopfzeile, rollt mit der Seite */
 	.menu {

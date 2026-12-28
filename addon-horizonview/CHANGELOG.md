@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.6
+
+### Deutsch
+
+**Behoben**
+
+- **Einrichtung blieb bei „Fast fertig“ stehen**: Nach **Dashboard erstellen** passierte nichts, wenn das erste Klimagerät keine Raumtemperatur meldet. Das ist zum Beispiel bei manchen Klimaanlagen und Heizkörperreglern so. Dein Dashboard war schon gespeichert und erscheint nach dem Update von selbst.
+- **Fehlende Werte**: Meldet ein Gerät etwas nicht, steht dort jetzt überall ein Strich, statt dass die Anzeige abbricht.
+
+**Neu und geändert**
+
+- **Ein Fehler bleibt an seiner Stelle**: Macht ein Teil der Seite Probleme, zum Beispiel die Kopfzeile, das Menü oder eine Karte, läuft alles andere weiter. Bearbeiten geht auch dann noch.
+- **Innen-Temperatur**: Beim ersten Einrichten nimmt HorizonView für **Innen** in der Kopfzeile nur ein Klimagerät, das die Temperatur auch misst.
+
+### English
+
+**Fixed**
+
+- **Setup got stuck on “Almost done”**: Nothing happened after **Create dashboard** if the first climate device does not report a room temperature. This is the case with some air conditioners and radiator valves, for example. Your dashboard was already saved and appears by itself after the update.
+- **Missing values**: If a device does not report something, you now see a dash everywhere instead of the display breaking.
+
+**New and changed**
+
+- **An error stays where it is**: If one part of the page has a problem, for example the header, the menu or a card, everything else keeps running. You can still edit, too.
+- **Indoor temperature**: During the first setup, HorizonView only uses a climate device for **Inside** in the header if it actually measures the temperature.
+
 ## 1.0.5
 
 ### Deutsch

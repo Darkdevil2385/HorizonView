@@ -91,6 +91,12 @@ async function parentAuth(): Promise<Auth | undefined> {
 	}
 }
 
+/** Home Assistant schickt `null`, wenn ein Gerät etwas nicht kennt, z. B. ein Klimagerät ohne Fühler. Hier fehlt es dann einfach. */
+export function filled(e: HassEntity): HassEntity {
+	const all = Object.entries(e.attributes ?? {});
+	return e.attributes && all.every(([, v]) => v !== null) ? e : { ...e, attributes: Object.fromEntries(all.filter(([, v]) => v !== null)) };
+}
+
 class HomeAssistant {
 	/** Jede Entität ist einzeln beobachtbar: eine Karte zeichnet nur neu, wenn ihre sich ändert */
 	private entities = new SvelteMap<string, HassEntity>();
@@ -234,15 +240,19 @@ class HomeAssistant {
 		return () => this.changeListeners.delete(listener);
 	}
 
+	/** So kam jede Entität zuletzt an, um Änderungen zu erkennen */
+	private came = new Map<string, HassEntity>();
 	update(next: HassEntities) {
 		for (const id in next) {
+			if (this.came.get(id) === next[id]) continue;
+			this.came.set(id, next[id]);
 			const before = this.entities.get(id);
-			if (before === next[id]) continue;
-			if (next[id].state === 'unavailable' && before && before.state !== 'unavailable') this.lost.set(id, { entity: before, at: Date.now() });
-			this.entities.set(id, next[id]);
-			for (const listener of this.changeListeners) listener(id, before, next[id]);
+			const after = filled(next[id]);
+			if (after.state === 'unavailable' && before && before.state !== 'unavailable') this.lost.set(id, { entity: before, at: Date.now() });
+			this.entities.set(id, after);
+			for (const listener of this.changeListeners) listener(id, before, after);
 		}
-		for (const id of this.entities.keys()) if (!next[id]) this.entities.delete(id);
+		for (const id of this.entities.keys()) if (!next[id]) (this.entities.delete(id), this.came.delete(id));
 	}
 
 	async startDemo() {

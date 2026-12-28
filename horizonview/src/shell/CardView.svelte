@@ -30,14 +30,14 @@
 	const View = $derived(def?.component);
 	/** Karten aus Home Assistant und eigene Karten sind nicht unser Fehler */
 	const strange = $derived(card.type === 'lovelace' || card.type.startsWith('custom') ? String(card.config.kind ?? card.config.type ?? card.config.card?.type ?? card.type) : undefined);
-	function failed(e: unknown) {
+	function caught(e: unknown) {
 		console.error(`Karte ${card.type}:`, e);
 		trouble.note(e, `Karte ${card.type}`, strange);
 	}
 </script>
 
 <!-- Ein Fehler in einer Karte darf nicht das ganze Dashboard leeren -->
-<svelte:boundary onerror={failed}>
+<svelte:boundary onerror={caught}>
 	{#if !View}<div class="glass frame empty"><Icon name="mdi:puzzle-remove-outline" />{t('Unbekannte Karte „{type}“', { type: card.type })}</div>
 	{:else if parts.length}
 		<div class="parts" style:--n={Number(card.config.columns) || undefined} style:--min="{def!.entries!.min}px" data-card={card.type} data-cid={card.id} data-look={whole} style={own}>{#each parts as config, i (i)}<div class={[def?.frame === false ? 'bare' : 'glass frame', halo.class]} style={halo.style}><View {config} /></div>{/each}</div>
