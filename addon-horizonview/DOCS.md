@@ -248,7 +248,7 @@ Nutzt du die Integration „Horizon Shutters“, zeigt das Fenster weiter deren 
 
 Einstellungen → Sichern, Sprache und Code → **Als Datei sichern** lädt das Dashboard herunter. Unter Dashboards und Benutzer → **Übernehmen** liest du die Datei wieder ein, es kommt als neues Dashboard dazu.
 
-Lieber als YAML: Dashboards und Benutzer → **Als YAML ansehen und speichern** öffnet jedes Dashboard als Text in einem großen Fenster. Du kannst ihn kopieren, das offene Dashboard darin ändern, eine Datei einlesen und eines oder alle auf dem Computer speichern. Fehler erscheinen beim Tippen mit Zeile und Erklärung, **Korrigieren** behebt sie, wo es möglich ist. Vor dem Weitergeben durchsehen, denn darin stehen auch eingetragene Passwörter wie das vom Gäste-WLAN.
+Lieber als YAML: Dashboards und Benutzer → **Als YAML ansehen und speichern** öffnet jedes Dashboard als Text in einem großen Fenster. Du kannst ihn kopieren, jedes Dashboard darin ändern und speichern, ohne dorthin zu wechseln, eine Datei einlesen und eines oder alle auf dem Computer speichern. Fehler erscheinen beim Tippen mit Zeile und Erklärung, **Korrigieren** behebt sie, wo es möglich ist. Vor dem Weitergeben durchsehen, denn darin stehen auch eingetragene Passwörter wie das vom Gäste-WLAN.
 
 ## Hinweise
 
@@ -575,7 +575,7 @@ If you use the integration “Horizon Shutters”, its times stay as they are un
 
 Settings → Backup, language and code → **Save as file** downloads the dashboard. Under Dashboards and users → **Import** you read the file again, it is added as a new dashboard.
 
-As YAML: Dashboards and users → **View and save as YAML** opens every dashboard as text in a large window. You can copy it, change the open dashboard, read a file and save one or all on your computer. Errors appear while you type, with line and explanation, and **Correct** fixes them where possible. Check it before you pass it on, it also contains passwords you have entered, such as the guest Wi-Fi.
+As YAML: Dashboards and users → **View and save as YAML** opens every dashboard as text in a large window. You can copy it, change and save any dashboard without switching to it, read a file and save one or all on your computer. Errors appear while you type, with line and explanation, and **Correct** fixes them where possible. Check it before you pass it on, it also contains passwords you have entered, such as the guest Wi-Fi.
 
 ## Hints
 

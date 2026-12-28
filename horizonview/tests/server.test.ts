@@ -91,6 +91,8 @@ describe('Server', () => {
 		expect((await call('PUT', 'dashboard/web', first)).status).toBe(409);
 	});
 	it('hebt frühere Stände auf', async () => {
+		expect(await (await call('GET', 'dashboard/web/rev')).json()).toEqual({ rev: 2 });
+		expect(await (await call('GET', 'dashboard/gibt-es-nicht/rev')).json()).toEqual({ rev: 0 });
 		const versions = await (await call('GET', 'dashboard/web/versions')).json();
 		expect(versions.length).toBeGreaterThan(0);
 		expect((await (await call('GET', `dashboard/web/versions/${versions[0]}`)).json()).name).toBe('Web');
@@ -109,7 +111,7 @@ describe('Server', () => {
 		known = false;
 		const closed = await (await call('GET', 'boot')).json();
 		expect([closed.locked, closed.dashboards, closed.imports, closed.code]).toEqual([true, [], [], {}]);
-		for (const path of ['dashboard/web/versions', 'media', 'artwork?title=x', 'maptiler/maps/streets-v2/style.json', 'code/custom.js', 'code/custom.js?v=falsch', 'code/custom.css']) expect([path, (await call('GET', path)).status]).toEqual([path, 401]);
+		for (const path of ['dashboard/web/versions', 'dashboard/web/rev', 'media', 'artwork?title=x', 'maptiler/maps/streets-v2/style.json', 'code/custom.js', 'code/custom.js?v=falsch', 'code/custom.css']) expect([path, (await call('GET', path)).status]).toEqual([path, 401]);
 		// So lädt die Seite eigenen Code nach der Anmeldung
 		expect(await (await call('GET', `code/custom.js?v=${open.code.js}`)).text()).toBe('geheim()');
 		expect((await call('GET', 'health')).status).toBe(200);

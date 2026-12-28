@@ -474,6 +474,10 @@ export async function api(o: ApiOptions, req: IncomingMessage, res: ServerRespon
 				return (
 					send(200, time ? await o.store.version(id, time) : await o.store.versions(id)), true
 				);
+			if (sub === 'rev') {
+				await needLogin();
+				return (send(200, { rev: (await o.store.dashboards()).find((d) => d.id === id)?.rev ?? 0 }), true);
+			}
 			if (method === 'PUT') return (send(200, await o.store.saveDashboard(id, await body(req))), true);
 			if (method === 'DELETE') return (await o.store.deleteDashboard(id), send(200, {}), true);
 		}

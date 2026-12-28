@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4
+
+**Fix für den YAML-Editor / Fix for the YAML editor**
+
+- **Jedes Dashboard im YAML ändern**: Oben im YAML-Fenster wählst du das Dashboard und speicherst es direkt, ohne vorher dorthin zu wechseln. **Zurücknehmen** macht es rückgängig, **Erst ansehen** zeigt beim offenen Dashboard vorher das Ergebnis.
+- **Datei einlesen** sagt jetzt, welche Karten neu sind oder wegfallen, und warnt, wenn die Datei zu einem anderen Dashboard gehört oder gar nichts ändert.
+- **Änderungen kommen von selbst an**: Offene Tablets und Wandgeräte zeigen ein gespeichertes Dashboard nach spätestens 20 Sekunden, ohne Neuladen.
+- **Edit any dashboard as YAML**: choose it at the top of the window and save it without switching to it. **Import file** tells you what changes. Devices that are open show a saved dashboard by themselves within 20 seconds.
+
 ## 1.0.3
 
 - **YAML im großen Fenster**: **Als YAML ansehen und speichern** öffnet jetzt ein großes Fenster mit Zeilennummern, Farben, Suche und einer Liste aller Seiten und Karten zum Hinspringen.

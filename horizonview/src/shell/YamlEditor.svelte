@@ -5,8 +5,8 @@
 	import { t } from '$lib/i18n';
 	import { applyEdit, checkYaml, fixAll, type Known, type Problem } from '$lib/import/check';
 	import { readOwn, toYaml } from '$lib/import/own';
-	import { inside } from '$lib/layout/tree';
-	import type { Card } from '$lib/types';
+	import { allCards, inside } from '$lib/layout/tree';
+	import type { Card, Dashboard } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { downloadYaml, listed } from './dashboardFiles.svelte';
@@ -16,8 +16,10 @@
 	const PAD = 12;
 	const all = $derived(listed());
 	const id = $derived(all.some((d) => d.id === app.yaml) ? app.yaml! : app.dash!.id);
+	/** Das offene lässt sich vor dem Speichern ansehen, die anderen werden gleich gespeichert */
 	const mine = $derived(id === app.dash!.id);
-	const source = $derived(toYaml(all.find((d) => d.id === id)!));
+	const shown = $derived(all.find((d) => d.id === id)!);
+	const source = $derived(toYaml(shown));
 	let typed = $state<string>();
 	const text = $derived(typed ?? source);
 	const changed = $derived(typed !== undefined && typed !== source);
@@ -50,7 +52,9 @@
 	let left = $state(0);
 	let height = $state(400);
 	let at = $state(0);
-	let note = $state('');
+	let note = $state.raw<{ text: string; bad?: boolean; back?: boolean }>();
+	// Vielleicht hat ein anderes Gerät inzwischen etwas geändert
+	void app.refreshList();
 	// Nur zeichnen, was zu sehen ist: ein Dashboard hat schnell tausend Zeilen
 	const from = $derived(Math.max(0, Math.floor((top - PAD) / LINE) - 5));
 	const rows = $derived(lines.slice(from, from + Math.ceil(height / LINE) + 12));
@@ -113,7 +117,7 @@
 	}
 	function key(e: KeyboardEvent) {
 		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') return e.preventDefault(), finder?.select();
-		if (!mine || !box || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+		if (!box || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
 		// Tab rückt ein. Mit Umschalt verlässt er das Feld wie gewohnt.
 		if (e.key === 'Tab' && !e.shiftKey) {
 			e.preventDefault();
@@ -141,7 +145,6 @@
 	/** Seiten und Karten zum Hinspringen */
 	const outline = $derived.by(() => {
 		const out: { line: number; name: string; icon: string; level: number }[] = [];
-		const d = all.find((x) => x.id === id)!;
 		const place = new Map<string, number>();
 		lines.forEach((l, n) => {
 			const m = /^\s*(?:- )*id:\s+['"]?([^'"\s]+)/.exec(l);
@@ -153,7 +156,7 @@
 			put(c.id, String(c.config?.title || c.config?.name || t(def?.name ?? c.type)), def?.icon ?? 'mdi:card-outline', level);
 			for (const x of inside(c)) card(x, level + 1);
 		};
-		for (const v of d.views) {
+		for (const v of shown.views) {
 			put(v.id, v.name, v.icon, 0);
 			for (const c of v.rows.flatMap((r) => r.columns).flatMap((c) => c.cards)) card(c, 1);
 		}
@@ -168,15 +171,11 @@
 	async function choose(select: HTMLSelectElement) {
 		const next = select.value;
 		if (!leave()) return void (select.value = id);
-		typed = undefined;
+		typed = note = undefined;
 		app.yaml = next;
 		await tick();
 		check();
 		box?.scrollTo(0, 0);
-	}
-	/** Ändern lässt sich nur das offene Dashboard, sonst sähe man nicht, was man tut */
-	function open() {
-		if (!app.dirty || confirm(t('Ungespeicherte Änderungen verwerfen?'))) app.open(app.list.find((d) => d.id === id)!, true);
 	}
 	async function copy() {
 		try {
@@ -186,7 +185,7 @@
 			// Ohne https erlaubt der Browser das nicht so, über die Markierung aber meist schon
 			box?.select();
 			if (document.execCommand('copy')) app.say(t('Kopiert'));
-			else note = t('Der Browser erlaubt das Kopieren hier nicht. Der Text ist markiert, kopiere ihn von Hand oder speichere die Datei.');
+			else note = { text: t('Der Browser erlaubt das Kopieren hier nicht. Der Text ist markiert, kopiere ihn von Hand oder speichere die Datei.'), bad: true };
 		}
 	}
 	async function upload(input: HTMLInputElement) {
@@ -202,23 +201,74 @@
 			}
 		await write(next);
 		box?.scrollTo(0, 0);
+		note = undefined;
+		if (!errors)
+			try {
+				note = { text: difference(shown, readOwn(next)) };
+			} catch {
+				// Steht dann schon bei den Fehlern
+			}
 	}
-	function apply() {
+	/** Was die Datei am Dashboard ändert. Leicht erwischt man eine ältere mit demselben Namen. */
+	function difference(old: Dashboard, next: Dashboard): string {
+		const { rev: _a, ...a } = readOwn(toYaml(old));
+		const { rev: _b, ...b } = next;
+		const other = next.id !== old.id && app.list.find((d) => d.id === next.id);
+		if (other) return t('Achtung: Diese Datei gehört zum Dashboard „{name}“.', { name: other.name });
+		if (JSON.stringify(a) === JSON.stringify(b)) return t('Diese Datei ist genau wie das Dashboard, es ändert sich nichts. Ist es die richtige?');
+		const cards = (d: { views: Dashboard['views'] }) => new Map(d.views.flatMap(allCards).map((c) => [c.id, c]));
+		const [from, to] = [cards(a), cards(b)];
+		const name = (c: Card) => t(cardDef(c.type)?.name ?? c.type);
+		const fresh = [...to.values()].filter((c) => !from.has(c.id));
+		const gone = [...from.values()].filter((c) => !to.has(c.id));
+		const moved = [...to.values()].filter((c) => from.has(c.id) && JSON.stringify(from.get(c.id)) !== JSON.stringify(c)).length;
+		const names = (list: Card[]) => list.slice(0, 5).map(name).join(', ') + (list.length > 5 ? ' …' : '');
+		return [t('Datei eingelesen, noch nicht gespeichert.'), fresh.length && t('Neu: {names}.', { names: names(fresh) }), gone.length && t('Fällt weg: {names}.', { names: names(gone) }), moved && t('Geänderte Karten: {n}.', { n: moved })].filter(Boolean).join(' ');
+	}
+	/** Geprüfter Text, sonst springt es zum ersten Fehler */
+	function ready(): Dashboard | undefined {
 		check();
-		if (errors) return jump(problems.find((p) => p.level === 'error')!.line);
+		if (errors) return void jump(problems.find((p) => p.level === 'error')!.line);
 		try {
-			const next = readOwn(text);
-			app.change((d) => {
-				for (const key of Object.keys(d)) if (!(key in next)) delete (d as unknown as Record<string, unknown>)[key];
-				Object.assign(d, { ...next, id: d.id, rev: d.rev });
-			});
-			if (!app.dash!.views.some((v) => v.id === app.viewId)) app.go(app.dash!.views[0].id);
-			typed = undefined;
-			app.yaml = undefined;
-			app.say(t('Übernommen. „Fertig“ speichert es, „Rückgängig“ nimmt es zurück.'));
+			return readOwn(text);
 		} catch (e) {
-			note = (e as Error).message;
+			note = { text: (e as Error).message, bad: true };
 		}
+	}
+	/** Im offenen Dashboard zeigen */
+	function put(next: Dashboard) {
+		app.change((d) => {
+			for (const key of Object.keys(d)) if (!(key in next)) delete (d as unknown as Record<string, unknown>)[key];
+			Object.assign(d, { ...next, id: d.id, rev: d.rev });
+		});
+		if (!app.dash!.views.some((v) => v.id === app.viewId)) app.go(app.dash!.views[0].id);
+		typed = undefined;
+	}
+	function preview() {
+		const next = ready();
+		if (!next) return;
+		put(next);
+		app.yaml = undefined;
+		app.say(t('Übernommen. „Fertig“ speichert es, „Rückgängig“ nimmt es zurück.'));
+	}
+	async function save() {
+		const next = ready();
+		if (!next) return;
+		if (mine) {
+			put(next);
+			if (await app.save()) app.yaml = undefined;
+		} else if (await app.saveOther({ ...next, id, rev: shown.rev })) {
+			typed = undefined;
+			await tick();
+			check();
+			note = { text: t('„{name}“ ist gespeichert. Offene Geräte zeigen es gleich von selbst.', { name: shown.name }), back: true };
+		}
+	}
+	async function takeBack() {
+		await app.takeBack();
+		typed = note = undefined;
+		await tick();
+		check();
 	}
 	function focus(el: HTMLElement) {
 		const last = document.activeElement as HTMLElement | null;
@@ -258,10 +308,9 @@
 						autocomplete="off"
 						autocapitalize="off"
 						wrap="off"
-						aria-label={t('YAML von {name}', { name: all.find((d) => d.id === id)!.name })}
-						readonly={!mine}
+						aria-label={t('YAML von {name}', { name: shown.name })}
 						value={text}
-						oninput={(e) => ((typed = e.currentTarget.value), (note = ''), later())}
+						oninput={(e) => ((typed = e.currentTarget.value), (note = undefined), later())}
 						onkeydown={key}
 						onkeyup={where}
 						onclick={where}
@@ -274,11 +323,11 @@
 					<Icon name={errors ? 'mdi:alert-circle-outline' : problems.length ? 'mdi:alert-outline' : 'mdi:check-circle-outline'} size={20} />
 					<b>{errors ? (errors === 1 ? t('1 Fehler') : t('{n} Fehler', { n: errors })) : problems.length ? (problems.length === 1 ? t('1 Hinweis') : t('{n} Hinweise', { n: problems.length })) : t('Alles in Ordnung')}</b>
 				</div>
-				{#if mine && sure > 1}<button class="btn" onclick={repairAll}><Icon name="mdi:auto-fix" size={18} />{t('Alle korrigieren')}</button>{/if}
+				{#if sure > 1}<button class="btn" onclick={repairAll}><Icon name="mdi:auto-fix" size={18} />{t('Alle korrigieren')}</button>{/if}
 				{#each problems.slice(0, 60) as p, i (i)}
 					<div class={['problem', p.level]}>
 						<button class="to" onclick={() => jump(p.line)}><small>{t('Zeile {n}', { n: p.line + 1 })}</small><span>{p.text}</span></button>
-						{#if p.fix && mine && fresh}
+						{#if p.fix && fresh}
 							<div class="diff"><del>{lines[p.fix.at]?.trim()}</del>{#each p.fix.put as l, n (n)}<ins>{l.trim()}</ins>{/each}</div>
 							<button class="btn" onclick={() => repair(p)}><Icon name="mdi:auto-fix" size={17} />{t('Korrigieren')}</button>
 						{/if}
@@ -288,14 +337,14 @@
 				{#if errors === 1 && !problems[0].fix}<small>{t('Weitere Fehler zeigen sich erst, wenn dieser behoben ist.')}</small>{/if}
 			</section>
 		</div>
-		{#if note}<p class="bad" role="alert">{note}</p>{/if}
+		{#if note}<p class={{ bad: note.bad }} role="status">{note.text}{#if note.back}<button class="btn" onclick={takeBack}><Icon name="mdi:undo" size={17} />{t('Zurücknehmen')}</button>{/if}</p>{/if}
 		<footer>
 			<button class="btn" onclick={() => downloadYaml(id, text)}><Icon name="mdi:download" size={18} />{t('Datei speichern')}</button>
-			{#if mine}<label class="btn" title={t('Ersetzt den Text hier durch eine Datei von deinem Computer')}><Icon name="mdi:file-import-outline" size={18} />{t('Datei einlesen')}<input type="file" accept=".yaml,.yml,.json" onchange={(e) => void upload(e.currentTarget)} /></label>{/if}
+			<label class="btn" title={t('Ersetzt den Text hier durch eine Datei von deinem Computer')}><Icon name="mdi:file-import-outline" size={18} />{t('Datei einlesen')}<input type="file" accept=".yaml,.yml,.json" onchange={(e) => void upload(e.currentTarget)} /></label>
 			<button class="btn" onclick={copy}><Icon name="mdi:content-copy" size={18} />{t('Kopieren')}</button>
 			<small class="grow">{t('Darin stehen die Namen deiner Geräte und was du eingetragen hast, zum Beispiel ein WLAN-Passwort. Sieh sie durch, bevor du sie weitergibst.')}</small>
-			{#if !mine}<button class="btn primary" onclick={open}><Icon name="mdi:pencil-outline" size={18} />{t('Öffnen und ändern')}</button>{/if}
-			{#if mine}<button class="btn primary" disabled={!changed || (fresh && errors > 0)} title={fresh && errors ? t('Behebe zuerst die Fehler') : undefined} onclick={apply}><Icon name="mdi:check" size={18} />{t('Änderungen übernehmen')}</button>{/if}
+			{#if mine}<button class="btn" disabled={!changed || (fresh && errors > 0)} onclick={preview}><Icon name="mdi:eye-outline" size={18} />{t('Erst ansehen')}</button>{/if}
+			<button class="btn primary" disabled={!changed || app.saving || (fresh && errors > 0)} title={fresh && errors ? t('Behebe zuerst die Fehler') : undefined} onclick={save}><Icon name="mdi:content-save-outline" size={18} />{t('Speichern')}</button>
 		</footer>
 	</div>
 </div>
@@ -559,6 +608,9 @@
 	}
 	p {
 		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 12px;
 		margin: 0;
 		padding: 8px 14px 0;
 		font-size: 14px;

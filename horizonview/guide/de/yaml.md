@@ -37,7 +37,10 @@ Einstellungen → **Dashboards und Benutzer** → **Als YAML ansehen und speiche
 ### Datei speichern und ändern
 
 - **Datei speichern** legt es als `.yaml` auf deinem Computer ab, **Alle … Dashboards speichern** jedes in einer eigenen Datei.
-- Das offene Dashboard kannst du direkt im Text ändern, ein anderes nach **Öffnen und ändern**. **Datei einlesen** ersetzt den Text durch eine Datei von deinem Computer. **Änderungen übernehmen** zeigt das Ergebnis sofort, **Fertig** speichert es.
+- Oben wählst du das Dashboard. Jedes lässt sich ändern, ohne vorher dorthin zu wechseln. **Speichern** gilt sofort, bei einem anderen Dashboard nimmt **Zurücknehmen** es wieder zurück.
+- **Erst ansehen** zeigt beim offenen Dashboard das Ergebnis, bevor **Fertig** es speichert.
+- **Datei einlesen** ersetzt den Text durch eine Datei von deinem Computer. Darunter steht, welche Karten neu sind oder wegfallen, und ob du die falsche Datei erwischt hast.
+- Tablets und Wandgeräte, auf denen das Dashboard offen ist, zeigen die Änderung nach spätestens 20 Sekunden von selbst.
 - **Übernehmen aus Datei oder altem Horizon** liest die Datei wieder ein, als neues Dashboard.
 - Sieh die Datei durch, bevor du sie weitergibst. Darin stehen die Namen deiner Geräte und eingetragene Passwörter, zum Beispiel vom Gäste-WLAN.
 

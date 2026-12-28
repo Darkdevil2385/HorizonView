@@ -41,6 +41,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
 export const server = {
 	boot: () => request<Boot>('GET', 'boot'),
 	save: (d: Dashboard) => request<Dashboard>('PUT', `dashboard/${d.id}`, d),
+	rev: (id: string) => request<{ rev: number }>('GET', `dashboard/${id}/rev`),
 	remove: (id: string) => request('DELETE', `dashboard/${id}`),
 	savePin: (pin: string) => request<{ pin: boolean }>('PUT', 'pin', { pin }),
 	checkPin: (pin: string) => request('PUT', 'pin/check', { pin }),
@@ -385,6 +386,43 @@ class App {
 			this.saving = false;
 		}
 	}
+
+	/** Ein Dashboard speichern, das gerade nicht offen ist. Hat ein anderes Gerät es inzwischen geändert, lehnt der Server ab. */
+	async saveOther(next: Dashboard): Promise<boolean> {
+		const before = this.list.find((d) => d.id === next.id);
+		if (!before) return false;
+		try {
+			const saved = ha.demo ? next : await server.save({ ...next, rev: before.rev });
+			this.list = this.list.map((d) => (d.id === saved.id ? saved : d));
+			this.shared = [{ before, saved }];
+			return true;
+		} catch (error) {
+			this.say((error as Error).message, true);
+			return false;
+		}
+	}
+	/** Auf einem anderen Gerät gespeichert: hier von selbst zeigen, sonst sähe das Wandgerät es erst nach dem Neuladen. In einem `$effect` benutzen. */
+	follow = () => {
+		if (ha.demo) return;
+		const look = async () => {
+			const idle = () => this.dash && !this.editing && !this.dirty && !this.saving && !this.setup && document.visibilityState === 'visible';
+			if (!idle()) return;
+			const { id, rev } = this.dash!;
+			const now = await server.rev(id).catch(() => undefined);
+			if (!now?.rev || now.rev === rev) return;
+			const list = await server.boot().then((b) => b.dashboards, () => undefined);
+			const next = list?.find((d) => d.id === id);
+			// Inzwischen könnte hier jemand angefangen haben zu bearbeiten
+			if (!next || !idle() || this.dash!.id !== id || next.rev === this.dash!.rev) return;
+			const view = this.viewId;
+			this.list = list!;
+			this.open(next);
+			if (next.views.some((v) => v.id === view)) this.viewId = view;
+		};
+		const timer = setInterval(look, 20_000);
+		document.addEventListener('visibilitychange', look);
+		return () => (clearInterval(timer), document.removeEventListener('visibilitychange', look));
+	};
 
 	/** Nur, was sich ändert, sonst überschriebe ein altes Fenster die Wahl eines anderen Geräts */
 	async saveSettings(patch: Settings, done = ''): Promise<boolean> {

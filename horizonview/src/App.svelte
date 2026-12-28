@@ -36,6 +36,7 @@
 	house.start();
 	hints.start();
 	shared.start();
+	$effect(app.follow);
 	$effect(() => {
 		const root = document.documentElement;
 		const look = app.dash?.look;

@@ -37,7 +37,10 @@ Settings → **Dashboards and users** → **View and save as YAML** shows every 
 ### Save and change a file
 
 - **Save file** stores it as `.yaml` on your computer, **Save all … dashboards** stores each one in its own file.
-- You can change the open dashboard directly in the text, another one after **Open and edit**. **Import file** replaces the text with a file from your computer. **Apply changes** shows the result at once, **Done** saves it.
+- Choose the dashboard at the top. You can change any of them without switching to it first. **Save** takes effect at once, for another dashboard **Take back** undoes it.
+- **Preview first** shows the result in the open dashboard before **Done** saves it.
+- **Import file** replaces the text with a file from your computer. Below it you see which cards are new or removed, and whether you picked the wrong file.
+- Tablets and wall panels that have the dashboard open show the change by themselves within 20 seconds.
 - **Import from a file or the old Horizon** reads the file again, as a new dashboard.
 - Check the file before you pass it on. It contains the names of your devices and passwords you have entered, for example of the guest Wi-Fi.
 
