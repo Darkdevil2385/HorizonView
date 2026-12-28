@@ -15,7 +15,7 @@ export default {
 	type: 'printer',
 	name: '3D-Drucker',
 	icon: 'mdi:printer-3d',
-	help: 'Fortschritt, Restzeit, Temperaturen und Kamera, dazu Pause und Abbrechen. Für Bambu Lab, Prusa, Creality, Elegoo, Anycubic, OctoPrint und Klipper, auch für Harzdrucker.',
+	help: 'Fortschritt, Restzeit, Temperaturen und Kamera, z. B. für Bambu Lab, Prusa und Klipper',
 	group: 'Haushalt',
 	words: 'drucker 3d bambu octoprint klipper moonraker prusa creality elegoo anycubic harz resin print filament',
 	component: Card,

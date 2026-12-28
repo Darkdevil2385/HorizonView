@@ -1,5 +1,7 @@
 import type { Field } from '$cards/types';
+import { SIGHTS } from '$cards/cameras/logic';
 import type { Config } from '$lib/types';
+import { SEES } from './cameras';
 
 const shown = (c: Config) => c.show !== false;
 const with_ = (key: string, start = true) => (c: Config) => shown(c) && (c[key] ?? start);
@@ -19,6 +21,11 @@ export const hintFields: Field[] = [
 	{ key: 'storm', label: 'Unwetter', hint: 'Amtliche Warnungen des Deutschen Wetterdienstes, nur in Deutschland. Dorthin geht dein Standort, auf wenige Kilometer gerundet.', type: 'toggle', when: shown },
 	{ key: 'stormFrom', label: 'Warnen', type: 'select', options: [['', 'Ab markantem Wetter'], ['1', 'Bei jeder Wetterwarnung'], ['3', 'Nur bei Unwetter']], when: with_('storm', false) },
 	{ key: 'air', label: 'Schlechte Raumluft', hint: 'Sagt Bescheid, wenn Lüften hilft. Gibt es eine Karte „Raumluft“, gelten ihre Räume und Grenzen.', type: 'toggle', when: shown },
+	{ key: 'camera', label: 'Kameras', hint: 'Meldet unter der Glocke, wenn eine Kamera etwas erkennt oder jemand klingelt.', type: 'toggle', when: shown },
+	{ key: 'cameraSees', label: 'Melden bei', type: 'chips', start: SEES, options: SIGHTS.map(([key, , label]) => [key, key === 'bell' ? 'Klingel' : label]), when: with_('camera', false) },
+	{ key: 'cameraOnly', label: 'Nur diese Kameras', hint: 'Leer: alle, die etwas erkennen können.', type: 'entities', domains: ['camera'], when: with_('camera', false) },
+	{ key: 'cameraMinutes', label: 'Meldung bleibt', hint: 'Der Haken entfernt sie sofort.', type: 'number', min: 1, max: 1440, step: 5, start: 30, unit: 'min', when: with_('camera', false) },
+	{ key: 'cameraPop', label: 'Auch kurz einblenden', hint: 'Zeigt jede neue Erkennung einige Sekunden lang auf dem Bildschirm.', type: 'toggle', on: true, when: with_('camera', false) },
 	{ key: 'appliance', label: 'Waschmaschine und Co.', hint: 'Wenn Waschmaschine, Trockner, Geschirrspüler oder Backofen „fertig“ melden.', type: 'toggle', on: true, when: shown },
 	{ key: 'waste', label: 'Müllabfuhr', hint: 'Aus deiner Müll-Karte oder einem Kalender, der nach Müll klingt.', type: 'toggle', on: true, when: shown },
 	{ key: 'wasteFrom', label: 'Am Tag davor ab', hint: 'Leer: 16:00', type: 'time', when: with_('waste') },
@@ -43,4 +50,4 @@ export const hintFields: Field[] = [
 	{ key: 'hide', label: 'Diese Geräte nie melden', type: 'entities', when: shown },
 	{ key: 'bell', label: 'Glocke in der Kopfzeile', hint: 'Erscheint nur, wenn es etwas zu melden gibt.', type: 'toggle', on: true }
 ];
-export const EASY_HINTS = ['show', 'gate', 'door', 'heat', 'waste', 'battery'];
+export const EASY_HINTS = ['show', 'gate', 'door', 'heat', 'camera', 'waste', 'battery'];

@@ -34,6 +34,7 @@ HorizonView notices by itself what matters right now: gate open, window open whi
 
 - The button takes care of it right away, e.g. **Close**.
 - The check mark means “done” and applies to all devices.
+- **Cameras** can report when a camera detects a person, a package, a vehicle, an animal or motion, or when someone rings. **View** opens the live picture. Turn it on under Settings → **Hints** → **Cameras**, where you also choose what and which cameras are reported.
 - Choose what is reported under Settings → **Hints**.
 
 Hints only appear in the dashboard. They do not replace a smoke or burglar alarm.

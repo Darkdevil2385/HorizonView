@@ -16,6 +16,7 @@
 	import { dragHandle, dragHandleZone, TRIGGERS } from 'svelte-dnd-action';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { flushSync } from 'svelte';
+	import Bare from './Bare.svelte';
 	import CardView from './CardView.svelte';
 	import Free from './Free.svelte';
 
@@ -93,6 +94,13 @@
 	/** Zugeklappte Bereiche bekommen beim Ausfüllen keinen Platz ab */
 	const tracks = $derived(!fill || app.editing || !view?.rows.some((r) => !isOpen(r)) ? undefined : view.rows.map((r) => (isOpen(r) ? 'auto' : 'max-content')).join(' '));
 	const calm = $derived(app.dash?.look.effects === 'low' || matchMedia('(prefers-reduced-motion: reduce)').matches);
+	/** Noch keine einzige Karte: auch eine Zeile mit leeren Spalten sieht sonst aus wie kaputt */
+	const bare = $derived(!view?.rows.some((r) => r.columns.some((c) => c.cards.length)));
+	/** Ein Tipp genügt: Platz für die erste Karte schaffen und die Auswahl öffnen */
+	function first() {
+		addRow(phone.current ? 1 : 3);
+		app.panel = { kind: 'add', columnId: view!.rows[0].columns[0].id };
+	}
 	const addRow = (n: number) => app.change(() => view!.rows.push(row(Array.from({ length: n }, () => column()))));
 </script>
 
@@ -111,7 +119,8 @@
 	{/if}
 	{#if view.free}{#key view.id}<Free {view} phone={phone.current} />{/key}{:else}
 	<div class={['board', { editing: app.editing, fill: fill && !app.editing }]} style:grid-template-rows={tracks} bind:this={board}>
-		{#each view.rows as r, i (r.id)}
+		{#if bare && !(app.editing && view.rows.length)}<Bare onadd={first} />{/if}
+		{#each bare && !app.editing ? [] : view.rows as r, i (r.id)}
 			<section>
 				{#if app.editing}
 					<div class="bar">
@@ -162,8 +171,6 @@
 					{/each}
 				</div>{/if}
 			</section>
-		{:else}
-			{#if !app.editing}<div class="glass empty"><Icon name="mdi:view-dashboard-edit-outline" />{t('Diese Seite ist noch leer.')} {t('Mit dem Stift oben rechts kannst du sie füllen.')}</div>{/if}
 		{/each}
 		{#if app.editing}
 			<div class="glass rows"><b>{t('Neue Zeile')}</b>{#each [1, 2, 3, 4] as n (n)}<button class="btn" onclick={() => addRow(n)}><span class="shape">{#each { length: n } as _, x (x)}<i></i>{/each}</span>{n === 1 ? t('1 Spalte') : t('{n} Spalten', { n })}</button>{/each}</div>

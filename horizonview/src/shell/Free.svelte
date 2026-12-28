@@ -14,6 +14,7 @@
 	import type { Card, Place, View } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { tick } from 'svelte';
+	import Bare from './Bare.svelte';
 	import CardView from './CardView.svelte';
 
 	let { view, phone }: { view: View; phone: boolean } = $props();
@@ -180,7 +181,7 @@
 				</div>
 			{/if}
 		{:else}
-			{#if !app.editing}<div class="glass empty">{t('Diese Seite ist noch leer.')} {t('Mit dem Stift oben rechts kannst du sie füllen.')}</div>{/if}
+			<div class="bare"><Bare onadd={add} /></div>
 		{/each}
 	</div>
 </div>
@@ -202,7 +203,7 @@
 		/* Fester Platz: Die Karte richtet sich nach ihm, nicht umgekehrt */
 		margin: calc(var(--gap) / -2);
 	}
-	.free > .empty {
+	.bare {
 		margin: calc(var(--gap) / 2);
 	}
 	.slot {

@@ -57,7 +57,7 @@
 	{:else if step === 1}
 		<div><h2>{t('Welche Seiten möchtest du?')}</h2><p class="dim">{t('HorizonView hat passende Geräte gefunden. Die Startseite ist immer dabei.')}</p></div>
 		<div class="options">
-			{#each pages as p (p.key)}{@render choice(wanted.includes(p.key), p.icon, p.name, p.key === 'energy' ? t('Bitte danach prüfen') : p.count === 1 ? t('1 Gerät') : t('{n} Geräte', { n: p.count }), () => (wanted = flip(wanted, p.key)))}
+			{#each pages as p (p.key)}{@render choice(wanted.includes(p.key), p.icon, p.name, p.key === 'energy' ? t('Sieh danach nach, ob die Werte stimmen') : p.count === 1 ? t('1 Gerät') : t('{n} Geräte', { n: p.count }), () => (wanted = flip(wanted, p.key)))}
 			{:else}<div class="empty"><Icon name="mdi:view-dashboard-outline" />{t('Für weitere Seiten fehlen noch passende Geräte.')}</div>{/each}
 		</div>
 	{:else if step === 2}

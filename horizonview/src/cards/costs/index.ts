@@ -26,8 +26,8 @@ export default {
 	fields: [
 		{ key: 'title', label: 'Überschrift', type: 'text', placeholder: 'Kosten je Gerät' },
 		{ key: 'devices', label: 'Geräte', type: 'list', item: 'Gerät', say: labelOf, fields: deviceFields },
-		{ key: 'price', label: 'Fester Strompreis', hint: 'Leer: HorizonView nimmt deinen Preissensor, z. B. von Tibber, und rechnet jede Stunde mit ihrem Preis.', type: 'number', min: 0, max: 200, step: 0.1, unit: 'ct' },
-		{ key: 'own', label: 'Eigener Solarstrom', hint: 'Braucht Verbrauch und Netzbezug des Hauses, siehe „Erweitert“.', type: 'select', options: [['', 'Zählt wie Netzstrom'], ['free', 'Kostet nichts'], ['feed', 'Kostet die entgangene Vergütung']] },
+		{ key: 'price', label: 'Fester Strompreis', hint: 'Leer: HorizonView nimmt den Preissensor von Tibber und rechnet jede Stunde mit ihrem Preis. Einen anderen wählst du unter „Weitere Einstellungen“.', type: 'number', min: 0, max: 200, step: 0.1, unit: 'ct' },
+		{ key: 'own', label: 'Eigener Solarstrom', hint: 'Braucht Verbrauch und Netzbezug des Hauses, siehe „Weitere Einstellungen“.', type: 'select', options: [['', 'Zählt wie Netzstrom'], ['free', 'Kostet nichts'], ['feed', 'Kostet die entgangene Vergütung']] },
 		{ key: 'feed', label: 'Vergütung für Einspeisung', type: 'number', min: 0, max: 100, step: 0.01, unit: 'ct', when: (c) => c.own === 'feed' },
 		{ key: 'view', label: 'Ansicht', type: 'select', options: [['', 'Rangliste mit Balken'], ['ring', 'Ring']] },
 		{ key: 'show', label: 'Bei jedem Gerät zeigen', hint: 'Antippen wählt aus, die Zahl ist die Reihenfolge.', type: 'chips', options: [['kwh', 'Verbrauch'], ['share', 'Anteil'], ['change', 'Mehr oder weniger als davor'], ['watts', 'Leistung gerade']], start: ['kwh', 'change'] },

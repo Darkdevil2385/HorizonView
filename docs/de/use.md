@@ -34,6 +34,7 @@ HorizonView erkennt selbst, was gerade wichtig ist: Tor offen, Fenster offen bei
 
 - Der Knopf erledigt es gleich, z. B. **Schließen**.
 - Der Haken heißt „Erledigt“ und gilt auf allen Geräten.
+- **Kameras** meldet auf Wunsch, wenn eine Kamera eine Person, ein Paket, ein Fahrzeug, ein Tier oder Bewegung erkennt oder jemand klingelt. **Ansehen** öffnet das Livebild. Einschalten unter Einstellungen → **Hinweise** → **Kameras**, dort wählst du auch, was und welche Kameras gemeldet werden.
 - Was gemeldet wird, stellst du unter Einstellungen → **Hinweise** ein.
 
 Hinweise erscheinen nur im Dashboard. Sie ersetzen keinen Rauch- oder Einbruchalarm.

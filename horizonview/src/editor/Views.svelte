@@ -3,7 +3,7 @@
 	import { guard } from '$lib/guard/guard.svelte';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { t } from '$lib/i18n';
-	import { column, newId, row, view as newView } from '$lib/layout/tree';
+	import { newId, view as newView } from '$lib/layout/tree';
 	import { menuTree, moveEntry } from '$lib/menu/tree';
 	import type { MenuGroup, View } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
@@ -16,7 +16,7 @@
 	const groups = $derived(app.dash?.groups ?? []);
 	const tree = $derived(menuTree(views, groups, app.editing));
 	function add() {
-		const v = newView(t('Neue Seite'), 'mdi:view-dashboard-outline', [row([column()])]);
+		const v = newView(t('Neue Seite'), 'mdi:view-dashboard-outline');
 		app.change((d) => d.views.push(v));
 		app.go(v.id);
 		open = v.id;

@@ -4,6 +4,7 @@ import { ha } from '$lib/ha/ha.svelte';
 import { domainOf } from '$lib/ha/format';
 import { t } from '$lib/i18n';
 import type { Card, Config, Dashboard, Look, View } from '$lib/types';
+import { NOW_START } from '$cards/now/logic';
 import { roomEntities } from '$cards/room/logic';
 import { card, column, dashboard, row, view } from './tree';
 
@@ -74,13 +75,13 @@ export interface Choice {
 /** Erstes Dashboard aus dem, was in Home Assistant vorhanden ist. Seiten ohne Inhalt entstehen nicht. */
 export function starterDashboard(id: string, name: string, choice: Choice = {}): Dashboard {
 	const start = view(t('Start'), 'mdi:home-outline');
-	const top = [has('weather') && make('weather'), has('person') && make('presence'), has('calendar') && make('calendar')].filter(Boolean) as Card[];
-	if (top.length) start.rows.push(row(top.map((c) => column([c]))));
+	// Unter den Personen ist Platz: Was gerade läuft, steht dort und verschwindet sonst von selbst
+	const top = [has('weather') && [make('weather')], has('person') && [make('presence'), make('now', { view: 'list', only: NOW_START.filter((k) => k !== 'media') })], has('calendar') && [make('calendar')]].filter(Boolean) as Card[][];
+	if (top.length) start.rows.push(row(top.map((c) => column(c))));
 	const middle = [has('media_player') && make('media'), has('scene') && make('scenes'), has('calendar', /abfall|muell|awg|waste/) && make('waste')].filter(Boolean) as Card[];
 	if (middle.length) start.rows.push(row(middle.map((c, i) => column([c], i ? 1 : 1.3))));
 	const rooms = starterRooms().filter((r) => !choice.rooms || choice.rooms.includes(r.id));
 	chunk(rooms, 4).forEach((group, i) => start.rows.push(row(group.map((a) => column([card('room', { area: a.id })])), i ? undefined : t('Räume'))));
-	if (!start.rows.length) start.rows.push(row([column()]));
 
 	const pages = starterPages().filter((p) => !choice.pages || choice.pages.includes(p.key));
 	const views: View[] = [start, ...pages.map((p) => view(p.name, p.icon, p.rows.map((cards) => row(cards.map((c) => column([c]))))))];

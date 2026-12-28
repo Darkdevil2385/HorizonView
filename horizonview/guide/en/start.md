@@ -26,7 +26,7 @@ Choose the language at the top and below it how you want to begin:
 
 - **Build from my home**: Four short steps through rooms, pages, colours and name. Everything suitable is already selected, so **Next** is enough.
 - **Just have a look**: An example with made-up devices. You can try everything there, nothing is saved or switched.
-- **Start empty**: An empty page, you add every card yourself.
+- **Start empty**: An empty page, **Add the first card** takes you straight to the selection.
 - **Load a saved dashboard**: A file you saved earlier.
 
 > **Tip:** Assign your devices to an area in Home Assistant first, e.g. “Living room”. HorizonView builds the rooms from them.

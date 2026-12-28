@@ -55,6 +55,8 @@ export type Sight = 'bell' | 'person' | 'package' | 'vehicle' | 'animal' | 'moti
 /** Wichtigstes zuerst */
 export const SIGHTS: [key: Sight, icon: string, label: string][] = [['bell', 'mdi:bell-ring', 'Es klingelt'], ['person', 'mdi:walk', 'Person'], ['package', 'mdi:package-variant-closed', 'Paket'], ['vehicle', 'mdi:car', 'Fahrzeug'], ['animal', 'mdi:paw', 'Tier'], ['motion', 'mdi:motion-sensor', 'Bewegung']];
 const KINDS: [Sight, RegExp][] = [['person', /person|human|people|face/], ['vehicle', /vehicle|car(_|$)/], ['animal', /animal|pet|dog|cat(_|$)/], ['package', /package/]];
+/** Ein Ereignis sagt selbst, ob es ein Mensch oder ein Auto war */
+export const sightOf = (key: Sight, e: HassEntity): Sight => (key === 'motion' ? (KINDS.find(([, test]) => test.test(String(e.attributes.event_type ?? '')))?.[0] ?? key) : key);
 /** So lange gilt ein Ereignis ohne Ende, in Sekunden */
 export const HOLD = 30;
 /** Wann ein Ereignis abläuft. Sensoren mit an und aus haben kein Ende. */
@@ -66,9 +68,7 @@ export function sightings(c: Config, get: (id: string | undefined) => HassEntity
 		const e = get(c[key]);
 		const end = endOf(e, hold);
 		if (end === undefined ? e?.state !== 'on' : end <= now) continue;
-		// Ein Ereignis sagt selbst, ob es ein Mensch oder ein Auto war
-		const type = String(e!.attributes.event_type ?? '');
-		seen.add(end !== undefined && key === 'motion' ? (KINDS.find(([, test]) => test.test(type))?.[0] ?? key) : key);
+		seen.add(end === undefined ? key : sightOf(key, e!));
 	}
 	return SIGHTS.map(([key]) => key).filter((key) => seen.has(key));
 }

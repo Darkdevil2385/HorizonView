@@ -26,7 +26,7 @@ Oben wählst du die Sprache, darunter womit du anfangen möchtest:
 
 - **Aus meinem Zuhause bauen**: Vier kurze Schritte durch Räume, Seiten, Farben und Namen. Alles Passende ist schon ausgewählt, **Weiter** genügt.
 - **Erst mal ansehen**: Ein Beispiel mit erfundenen Geräten. Dort kannst du alles ausprobieren, nichts wird gespeichert oder geschaltet.
-- **Leer beginnen**: Eine leere Seite, du fügst jede Karte selbst hinzu.
+- **Leer beginnen**: Eine leere Seite, **Erste Karte hinzufügen** führt gleich zur Auswahl.
 - **Gesichertes Dashboard einlesen**: Eine Datei, die du vorher gesichert hast.
 
 > **Tipp:** Ordne deine Geräte vorher in Home Assistant einem Bereich zu, z. B. „Wohnzimmer“. HorizonView baut daraus die Räume.

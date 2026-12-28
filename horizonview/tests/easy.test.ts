@@ -4,6 +4,7 @@ import { EASY, EASY_CARDS, EASY_DESIGN } from '../src/editor/easy';
 import { ha } from '../src/lib/ha/ha.svelte';
 import { allCardsFields, designFields } from '../src/editor/designFields';
 import { cardsOf } from '../src/lib/layout/free';
+import { iconFor } from '../src/cards/scenes/logic';
 import { starterDashboard, starterPages, starterRooms } from '../src/lib/layout/starter';
 
 vi.hoisted(() => {
@@ -34,7 +35,16 @@ it('leeres Home Assistant ergibt eine leere Startseite', () => {
 	home({});
 	expect([starterRooms(), starterPages()]).toEqual([[], []]);
 	const d = starterDashboard('a', 'A');
-	expect([d.views.length, cardsOf(d.views[0]).length, d.views[0].rows.length]).toEqual([1, 0, 1]);
+	expect([d.views.length, cardsOf(d.views[0]).length, d.views[0].rows.length]).toEqual([1, 0, 0]);
+});
+it('unter den Personen steht, was gerade läuft, Szenen ohne Symbol bekommen ein passendes', () => {
+	home({ 'person.a': {}, 'scene.gute_nacht': { friendly_name: 'Gute Nacht' }, 'scene.kino': { friendly_name: 'Kino', icon: 'mdi:popcorn' }, 'scene.x': { friendly_name: 'Szene 3' } });
+	const start = starterDashboard('a', 'A').views[0];
+	expect(start.rows[0].columns.map((c) => c.cards.map((x) => x.type))).toEqual([['presence', 'now']]);
+	expect(cardsOf(start).find((c) => c.type === 'scenes')!.config.items).toEqual([{ entity: 'scene.gute_nacht', icon: 'mdi:weather-night' }, { entity: 'scene.kino' }, { entity: 'scene.x' }]);
+});
+it('Symbole nach dem Namen', () => {
+	expect(['Alles aus', 'Good morning', 'scene.movie_time', 'Wir sind weg', 'Nach Hause', 'Aussicht', 'Gemütlich'].map(iconFor)).toEqual(['mdi:power', 'mdi:weather-sunset-up', 'mdi:movie-open-outline', 'mdi:home-export-outline', 'mdi:home-import-outline', undefined, 'mdi:sofa-outline']);
 });
 it('baut nur gewählte Räume und Seiten', () => {
 	home({ 'light.a': {}, 'climate.a': {}, 'cover.a': {} }, [['wz', 'Wohnzimmer'], ['kue', 'Küche'], ['leer', 'Keller']], [['light.a', 'wz'], ['cover.a', 'kue']]);

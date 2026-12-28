@@ -131,7 +131,7 @@
 	{:else}
 	{#each basic as f (f.key)}{@render input(f)}{/each}
 	{#if extra.length}
-		<button type="button" class="more" aria-expanded={more} onclick={() => (more = !more)}><Icon name={more ? 'mdi:chevron-up' : 'mdi:chevron-down'} />{easy ? t('Weitere Einstellungen') : t('Erweitert')}{#if used && !more}<small>{t('{n} gesetzt', { n: used })}</small>{/if}</button>
+		<button type="button" class="more" aria-expanded={more} onclick={() => (more = !more)}><Icon name={more ? 'mdi:chevron-up' : 'mdi:chevron-down'} />{t('Weitere Einstellungen')}{#if used && !more}<small>{t('{n} eingestellt', { n: used })}</small>{/if}</button>
 		{#if more}{#each extra as f (f.key)}{@render input(f)}{/each}{/if}
 	{/if}
 	{/if}

@@ -22,7 +22,7 @@
 		await ha.loadEnergy();
 		const next = findHouse();
 		change((c) => Object.assign(c, next));
-		note = Object.keys(next).length ? t('Übernommen') : t('Nichts gefunden. Wähle die Sensoren unter „Erweitert“ selbst.');
+		note = Object.keys(next).length ? t('Übernommen') : t('Nichts gefunden. Wähle die Sensoren unter „Weitere Einstellungen“ selbst.');
 	}
 </script>
 

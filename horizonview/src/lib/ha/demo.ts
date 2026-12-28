@@ -104,6 +104,7 @@ const LIST: HassEntity[] = [
 	E('camera.einfahrt', 'idle', 'Einfahrt', { picture: DRIVE }),
 	E('camera.garten', 'recording', 'Garten', { picture: YARD }),
 	E('binary_sensor.einfahrt_bewegung', 'off', 'Einfahrt Bewegung', { device_class: 'motion' }),
+	E('binary_sensor.einfahrt_person', 'off', 'Einfahrt Person', { device_class: 'occupancy' }),
 	E('switch.adguard_schutz', 'on', 'AdGuard Schutz'),
 	E('switch.adguard_filter', 'on', 'AdGuard Filterung'),
 	E('switch.adguard_kinder', 'off', 'AdGuard Kindersicherung'),
@@ -692,7 +693,7 @@ export function demoDashboard(): Dashboard {
 		row([column([card('week', { entities: ['climate.wohnzimmer'] })], 1.6), column([card('week', { entities: ['climate.wohnzimmer', 'light.stehlampe', 'switch.balkon'], view: 'today' }), card('sun', {})])], 'Wochenplan')
 	]);
 	const covers = view('Rollos', 'mdi:window-shutter', [row([column([card('covers', { covers: [{ entity: 'cover.wohnzimmer' }, { entity: 'cover.kueche' }] })])])]);
-	const cams = view('Kameras', 'mdi:cctv', [row([column([card('cameras', { cameras: [{ entity: 'camera.einfahrt', motion: 'binary_sensor.einfahrt_bewegung' }, { entity: 'camera.garten', recording: 'select.garten_aufnahme' }] })])])]);
+	const cams = view('Kameras', 'mdi:cctv', [row([column([card('cameras', { cameras: [{ entity: 'camera.einfahrt', motion: 'binary_sensor.einfahrt_bewegung', person: 'binary_sensor.einfahrt_person' }, { entity: 'camera.garten', recording: 'select.garten_aufnahme' }] })])])]);
 	const home = view('Haushalt', 'mdi:washing-machine', [
 		row([
 			column([card('appliance', { name: 'Waschmaschine', state: 'sensor.waschmaschine_status', end: 'sensor.waschmaschine_ende', program: 'select.waschmaschine_programm', power: 'switch.waschmaschine', pause: 'button.waschmaschine_pause', hints: ['switch.waschmaschine_kindersicherung'] })]),
@@ -800,5 +801,5 @@ export function demoDashboard(): Dashboard {
 		])
 	];
 	const demo = dashboard('demo', 'Vorschau', [start, light, tiles, bars, stacks, cams, climate, home, garage, covers, energy, air, daily, familyPage, small, sky, more]);
-	return demoWords({ ...demo, panel: { popups: [{ entity: 'input_button.klingel', camera: 'camera.einfahrt', seconds: 20 }] }, weather: 'weather.zuhause', climate: 'climate.wohnzimmer' });
+	return demoWords({ ...demo, hints: { camera: true, cameraMinutes: 60 }, panel: { popups: [{ entity: 'input_button.klingel', camera: 'camera.einfahrt', seconds: 20 }] }, weather: 'weather.zuhause', climate: 'climate.wohnzimmer' });
 }

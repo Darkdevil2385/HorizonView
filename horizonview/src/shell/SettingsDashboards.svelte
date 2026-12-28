@@ -2,7 +2,7 @@
 	import { app, server } from '$lib/app.svelte';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { t } from '$lib/i18n';
-	import { column, dashboard, row, slug, view } from '$lib/layout/tree';
+	import { dashboard, slug, view } from '$lib/layout/tree';
 	import type { Dashboard } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { flash } from '$lib/ui/spot';
@@ -28,7 +28,7 @@
 		const name = prompt(t('Name des neuen Dashboards'), copy ? `${app.dash!.name} 2` : t('Neu'))?.trim();
 		if (!name || !safe()) return;
 		const id = slug(name, app.list.map((d) => d.id));
-		const next = copy ? { ...($state.snapshot(app.dash) as Dashboard), id, name, rev: 0 } : dashboard(id, name, [view(t('Start'), 'mdi:home-outline', [row([column()])])]);
+		const next = copy ? { ...($state.snapshot(app.dash) as Dashboard), id, name, rev: 0 } : dashboard(id, name, [view(t('Start'), 'mdi:home-outline')]);
 		app.open(next, true);
 		await app.save();
 	}

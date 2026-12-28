@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.0.5
+
+### Deutsch
+
+**Vereinfacht**
+
+- **Leere Seite**: Ein großer Knopf **Erste Karte hinzufügen** führt gleich zur Auswahl. Bisher musstest du dafür erst eine Zeile mit Spalten anlegen. Außerhalb vom Bearbeiten steht dort **Seite füllen**.
+- **Leer beginnen** startet mit **Einfach**, also nur mit den wichtigsten Einstellungen, und zeigt die drei wichtigsten Handgriffe.
+- **Ein Name für dasselbe**: Der aufklappbare Bereich heißt jetzt überall **Weitere Einstellungen** (vorher teils „Erweitert“).
+- **Hilfe** beginnt mit **Erste Schritte**.
+- **Verständlichere Hinweise** bei Energie und bei **Kosten je Gerät**: Du siehst, was du nachsehen sollst und woher der Strompreis kommt.
+
+**Neu und geändert**
+
+- **Kamera-Meldungen**: Auf Wunsch meldet HorizonView, wenn eine Kamera eine Person, ein Paket, ein Fahrzeug, ein Tier oder Bewegung erkennt oder jemand klingelt: unter der Glocke, in der Karte **Hinweise** und kurz auf dem Bildschirm. **Ansehen** öffnet das Livebild. Einschalten unter Einstellungen → **Hinweise** → **Kameras**.
+- **Aus meinem Zuhause bauen**: Unter den Personen steht, was gerade läuft, und Szenen ohne Symbol bekommen eines, das zum Namen passt.
+- **Strompreis**: Maus oder Finger auf dem Diagramm zeigen Uhrzeit und Preis an dieser Stelle, bei Linie und Balken.
+
+**Behoben**
+
+- **Strompreis**: Mit der Darstellung **Linie** und Preisen je Viertelstunde standen statt der günstigsten Stunden einzelne Striche an der falschen Stelle. Jetzt ist es ein durchgehender Streifen am richtigen Platz.
+
+Deine bisherigen Karten und Dashboards bleiben, wie sie sind.
+
+### English
+
+**Simplified**
+
+- **Empty page**: One large button, **Add the first card**, takes you straight to the selection. Before, you had to create a row with columns first. When you are not editing, the button says **Fill the page**.
+- **Start empty** begins with **Simple**, so you only see the most important settings, and shows the three basic steps.
+- **One name for the same thing**: The fold-out section is now called **More settings** everywhere (it was “Advanced” in some places).
+- **Help** starts with **First steps**.
+- **Clearer hints** for energy and for **Cost per device**: You can see what to check and where the electricity price comes from.
+
+**New and changed**
+
+- **Camera messages**: If you want, HorizonView tells you when a camera detects a person, a package, a vehicle, an animal or motion, or when someone rings: under the bell, in the **Hints** card and briefly on screen. **View** opens the live picture. Turn it on under Settings → **Hints** → **Cameras**.
+- **Build from my home**: What is running right now is shown below the people, and scenes without an icon get one that fits their name.
+- **Electricity price**: Point at the chart to see the time and price there, for lines and bars.
+
+**Fixed**
+
+- **Electricity price**: With the **Line** style and quarter-hourly prices, the cheapest hours showed up as separate strokes in the wrong place. They are one band in the right place now.
+
+Your existing cards and dashboards stay as they are.
+
 ## 1.0.4
 
 **Fix für den YAML-Editor / Fix for the YAML editor**

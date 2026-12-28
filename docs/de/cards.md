@@ -92,7 +92,7 @@ Die Karte **Medien** zeigt von selbst das Gerät, auf dem etwas läuft. Du siehs
 
 | Karte | Zeigt |
 |---|---|
-| **3D-Drucker** | Fortschritt, Restzeit, Temperaturen und Kamera, dazu Pause und Abbrechen. Für Bambu Lab, Prusa, Creality, Elegoo, Anycubic, OctoPrint und Klipper, auch für Harzdrucker. |
+| **3D-Drucker** | Fortschritt, Restzeit, Temperaturen und Kamera, z. B. für Bambu Lab, Prusa und Klipper |
 | **Auto** | Akku, Tank, Reichweite, Türen, Laden und Klima |
 | **Essensplan** | Was es wann zu essen gibt, direkt am Dashboard eingetragen, mit Zutaten für den Einkaufszettel |
 | **Garten** | Mähroboter mit Störungen, Messern und Zeitplan, Bewässerung und wie feucht die Erde ist |

@@ -1,6 +1,6 @@
 import type { HassEntity } from 'home-assistant-js-websocket';
 import type { EntityEntry } from '$lib/ha/ha.svelte';
-import { domainOf, duration, isGone, nameOf, number } from '$lib/ha/format';
+import { clock, domainOf, duration, isGone, nameOf, number } from '$lib/ha/format';
 import { t } from '$lib/i18n';
 import { isSet, matches, type Rule } from '$lib/rules';
 import { isOn } from '$lib/ha/format';
@@ -9,6 +9,8 @@ import { when } from '$lib/outside/when';
 import type { Action } from '$lib/types';
 import { SAY, wantsAir, type Air } from '$cards/air/logic';
 import { applianceKind } from '$cards/appliance/logic';
+import { SIGHTS, type Sight } from '$cards/cameras/logic';
+import { SEES, type Sighting } from './cameras';
 
 /** Eigener Hinweis aus den Einstellungen */
 export interface OwnHint extends Rule {
@@ -37,6 +39,12 @@ export interface HintConfig {
 	/** ab welcher Stufe, siehe `Warning` */
 	stormFrom?: string;
 	air?: boolean;
+	/** Kameras: was, welche, wie lange und ob kurz eingeblendet */
+	camera?: boolean;
+	cameraSees?: Sight[];
+	cameraOnly?: string[];
+	cameraMinutes?: number;
+	cameraPop?: boolean;
 	appliance?: boolean;
 	waste?: boolean;
 	wasteFrom?: string;
@@ -49,13 +57,13 @@ export interface HintConfig {
 	/** Diese Geräte nie melden */
 	hide?: string[];
 }
-export type HintKind = 'safety' | 'gate' | 'door' | 'lock' | 'heat' | 'rain' | 'storm' | 'air' | 'appliance' | 'waste' | 'battery' | 'trouble' | 'update' | 'own';
+export type HintKind = 'safety' | 'gate' | 'door' | 'lock' | 'heat' | 'rain' | 'storm' | 'air' | 'camera' | 'appliance' | 'waste' | 'battery' | 'trouble' | 'update' | 'own';
 export const KINDS: [HintKind, string][] = [
 	['safety', 'Rauch, Wasser und Alarm'], ['gate', 'Offene Tore'], ['door', 'Offene Türen'], ['lock', 'Offene Schlösser'], ['heat', 'Fenster und Heizung'], ['rain', 'Fenster bei Regen'], ['storm', 'Unwetter'], ['air', 'Schlechte Raumluft'],
-	['appliance', 'Waschmaschine und Co.'], ['waste', 'Müllabfuhr'], ['battery', 'Schwache Batterien'], ['trouble', 'Störungen'], ['update', 'Updates'], ['own', 'Eigene Hinweise']
+	['camera', 'Kameras'], ['appliance', 'Waschmaschine und Co.'], ['waste', 'Müllabfuhr'], ['battery', 'Schwache Batterien'], ['trouble', 'Störungen'], ['update', 'Updates'], ['own', 'Eigene Hinweise']
 ];
 /** Nur auf Wunsch */
-const OFF: HintKind[] = ['lock', 'update', 'storm', 'air'];
+const OFF: HintKind[] = ['lock', 'update', 'storm', 'air', 'camera'];
 
 export interface HintButton {
 	label: string;
@@ -104,6 +112,8 @@ export interface Home {
 	warnings?: Warning[];
 	/** Räume mit ihrer Luft, siehe Karte „Raumluft“ */
 	air?: Air[];
+	/** Was Kameras zuletzt erkannt haben */
+	sights?: Sighting[];
 	/** Eigene Namen aus den Karten, je Gerät */
 	names?: Map<string, string>;
 }
@@ -136,6 +146,7 @@ export const SAFETY: Record<string, [string, string]> = {
 	moisture: ['Wasser erkannt', 'mdi:water-alert'], safety: ['Gefahr erkannt', 'mdi:alert']
 };
 const FINISHED = /^(finish|finished|end|ended|done|complete|completed|program_ended|running_end|fertig|beendet)$/i;
+export const SEEN: Record<Sight, string> = { bell: 'Es klingelt', person: 'Person erkannt', package: 'Paket erkannt', vehicle: 'Fahrzeug erkannt', animal: 'Tier erkannt', motion: 'Bewegung erkannt' };
 const RAIN = ['rainy', 'pouring', 'lightning-rainy', 'hail', 'snowy-rainy'];
 /** Lädt sich selbst oder ist kein Gerät mit Batterie zum Wechseln */
 const CHARGES = new Set(['vacuum', 'lawn_mower', 'device_tracker']);
@@ -231,6 +242,21 @@ export function findHints(home: Home, c: HintConfig = {}): Hint[] {
 			// Einmal am Tag genügt: „Erledigt“ gilt bis morgen
 			if (wantsAir(a) && !hidden.has(a.room.humidity ?? '') && !hidden.has(a.room.co2 ?? ''))
 				add('air', a.room.key, a.level === 2 ? 'warn' : 'info', SAY[a.say][2], t('{name}: lüften', { name: a.room.name }), t(SAY[a.say][1]), [a.room.co2, a.room.humidity].filter((id) => id !== undefined), home.now.toDateString().replaceAll(' ', ''));
+
+	if (on('camera')) {
+		const wait = minutesOf(c.cameraMinutes, 30) * 60_000;
+		const fresh = (home.sights ?? []).filter((s) => (s.on || now - s.last <= wait) && !hidden.has(s.camera));
+		for (const [kind, icon] of SIGHTS) {
+			if (!(c.cameraSees ?? SEES).includes(kind)) continue;
+			const seen = new Set<string>();
+			for (const s of fresh.filter((x) => x.kind === kind).sort((a, b) => b.start - a.start)) {
+				// Wer vorbeigeht, bewegt sich auch: einmal melden genügt
+				if (seen.has(s.camera) || (kind === 'motion' && fresh.some((x) => x.camera === s.camera && x.kind !== 'motion' && (c.cameraSees ?? SEES).includes(x.kind)))) continue;
+				seen.add(s.camera);
+				add('camera', `${s.camera}.${kind}`, kind === 'bell' || kind === 'person' ? 'warn' : 'info', icon, t(SEEN[kind]), `${s.name} · ${clock(s.start)}`, [s.camera], String(Math.round(s.start / 1000)), { label: t('Ansehen'), icon: 'mdi:cctv', action: { type: 'details', entity: s.camera } });
+			}
+		}
+	}
 
 	if (on('appliance')) {
 		const seen = new Set<string>();

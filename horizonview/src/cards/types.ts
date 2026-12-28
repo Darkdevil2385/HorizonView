@@ -6,7 +6,7 @@ interface FieldBase {
 	key: string;
 	label: string;
 	hint?: string;
-	/** erst unter „Erweitert“ zeigen */
+	/** erst unter „Weitere Einstellungen“ zeigen */
 	advanced?: boolean;
 	/** `parent`: bei Einträgen einer Liste die Karte selbst */
 	when?: (config: Config, parent?: Config) => boolean;

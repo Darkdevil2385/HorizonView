@@ -1,6 +1,15 @@
 import type { CardDef } from '../types';
 import { find } from '../find';
+import { ha } from '$lib/ha/ha.svelte';
+import { nameOf } from '$lib/ha/format';
 import Card from './Card.svelte';
+import { iconFor } from './logic';
+
+/** Ohne eigenes Symbol in Home Assistant sagt der Name, worum es geht */
+function entry(id: string) {
+	const icon = ha.get(id)?.attributes.icon ? undefined : iconFor(`${nameOf(ha.get(id), id)} ${id}`);
+	return icon ? { entity: id, icon } : { entity: id };
+}
 
 export default {
 	type: 'scenes',
@@ -11,8 +20,8 @@ export default {
 	words: 'szene skript stimmung kino gute nacht',
 	component: Card,
 	entries: { key: 'items', min: 90 },
-	create: () => ({ items: find('scene').slice(0, 6).map((entity) => ({ entity })) }),
-	suggest: (id, domain) => (domain === 'scene' || domain === 'script' ? { items: [{ entity: id }] } : undefined),
+	create: () => ({ items: find('scene').slice(0, 6).map(entry) }),
+	suggest: (id, domain) => (domain === 'scene' || domain === 'script' ? { items: [entry(id)] } : undefined),
 	fields: [
 		{ key: 'title', label: 'Überschrift', type: 'text', placeholder: 'Szenen' },
 		{ key: 'view', label: 'Ansicht', type: 'select', options: [['', 'Runde Knöpfe'], ['tiles', 'Kacheln'], ['list', 'Liste']] },

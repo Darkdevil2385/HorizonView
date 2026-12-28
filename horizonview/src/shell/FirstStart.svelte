@@ -2,7 +2,7 @@
 	import { app } from '$lib/app.svelte';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { t } from '$lib/i18n';
-	import { column, dashboard, row, view } from '$lib/layout/tree';
+	import { dashboard, view } from '$lib/layout/tree';
 	import Icon from '$lib/ui/Icon.svelte';
 	import Languages from '$lib/ui/Languages.svelte';
 	import ImportPanel from './ImportPanel.svelte';
@@ -15,8 +15,9 @@
 		await app.useLanguage();
 	}
 	async function empty() {
-		if (app.settings.language) await app.saveSettings({ language: app.settings.language });
-		app.open(dashboard('zuhause', t('Zuhause'), [view(t('Start'), 'mdi:home-outline', [row([column()])])]), true);
+		// Wer neu anfängt, sieht zuerst nur das Wichtigste, wie bei den vier Schritten
+		await app.saveSettings({ easy: app.settings.easy ?? true, ...(app.settings.language ? { language: app.settings.language } : {}) });
+		app.open(dashboard('zuhause', t('Zuhause'), [view(t('Start'), 'mdi:home-outline')]), true);
 		app.editing = true;
 	}
 	async function imported() {

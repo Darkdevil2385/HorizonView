@@ -139,7 +139,7 @@
 				{:else}<div class="empty">{got ? t('In diesem Zeitraum lief nichts') : t('Wird geladen')}</div>{/each}
 			</div>
 			{#if part.rest.length}<button class="rest" onclick={() => open()}><span class="grow">{t('{n} weitere', { n: part.rest.length })}</span><b>{priced ? money(others, currency) : kwh(others)}</b><Icon name="mdi:chevron-right" size={16} /></button>{/if}
-			{#if !priced && got}<small class="hint">{t('Für Kosten trägst du in den Einstellungen einen Strompreis ein.')}</small>{/if}
+			{#if !priced && got}<small class="hint">{t('Für Kosten trägst du beim Bearbeiten der Karte deinen Strompreis ein oder wählst einen Preissensor.')}</small>{/if}
 			{#if full && ha.get(items[0].entity)}<small class="hint">{t('Mehr oder weniger: verglichen mit dem Zeitraum davor.')}</small>{/if}
 		</div>
 	{/if}

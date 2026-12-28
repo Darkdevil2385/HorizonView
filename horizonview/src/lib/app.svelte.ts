@@ -321,10 +321,10 @@ class App {
 		localStorage.setItem('horizonview-preview', this.preview);
 	}
 
-	say(text: string, bad = false) {
+	say(text: string, bad = false, ms = bad ? 6000 : 2600) {
 		this.toast = { text, bad };
 		clearTimeout(this.toastTimer);
-		this.toastTimer = window.setTimeout(() => (this.toast = undefined), bad ? 6000 : 2600);
+		this.toastTimer = window.setTimeout(() => (this.toast = undefined), ms);
 	}
 
 	/**

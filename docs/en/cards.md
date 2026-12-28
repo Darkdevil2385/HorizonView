@@ -92,7 +92,7 @@ The **Media** card automatically shows the device that is playing. You can see i
 
 | Card | Shows |
 |---|---|
-| **3D printer** | Progress, time left, temperatures and camera, plus pause and cancel. For Bambu Lab, Prusa, Creality, Elegoo, Anycubic, OctoPrint and Klipper, including resin printers. |
+| **3D printer** | Progress, time left, temperatures and camera, e.g. for Bambu Lab, Prusa and Klipper |
 | **Appliance** | Washing machine, dryer or dishwasher with time left. Also works with a plug that measures power. |
 | **Car** | Battery, fuel, range, doors, charging and climate |
 | **Chores for kids** | Chores for each child to tick off, with points and rewards if you like |

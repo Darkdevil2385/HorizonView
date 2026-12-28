@@ -54,7 +54,7 @@ export default {
 		{ key: 'power', label: 'Ein/Aus-Schalter', type: 'entity', domains: ['switch'] },
 		{ key: 'image', label: 'Bild', type: 'image', placeholder: '/local/waschmaschine.webp' },
 		{ key: 'icon', label: 'Symbol', type: 'icon', advanced: true },
-		{ key: 'options', label: 'Weitere Einstellungen', hint: 'z. B. Temperatur und Drehzahl', type: 'entities', domains: ['select'], advanced: true },
+		{ key: 'options', label: 'Auswahl am Gerät', hint: 'z. B. Temperatur und Drehzahl', type: 'entities', domains: ['select'], advanced: true },
 		{ key: 'hints', label: 'Hinweise', hint: 'Erscheinen nur, wenn sie zutreffen, z. B. „Waschmittel niedrig“. Schalter wie die Kindersicherung stehen immer da.', type: 'entities', advanced: true },
 		{ key: 'pause', label: 'Pause-Knopf', type: 'entity', domains: ['button'], advanced: true },
 		{ key: 'stop', label: 'Stopp-Knopf', type: 'entity', domains: ['button'], advanced: true },
