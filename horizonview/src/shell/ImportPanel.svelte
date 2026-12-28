@@ -16,14 +16,15 @@
 		error = '';
 		try {
 			const ids = app.list.map((d) => d.id);
-			if (/\.json$/i.test(file)) {
-				const { importOwn } = await import('$lib/import/own');
-				result = importOwn(await text(), (n) => slug(n, ids), app.list.map((d) => d.name));
+			const content = await text();
+			const { importOwn, isOwn } = await import('$lib/import/own');
+			if (/\.json$/i.test(file) || isOwn(content)) {
+				result = importOwn(content, (n) => slug(n, ids), app.list.map((d) => d.name));
 				return;
 			}
 			const name = LABEL[file] ?? file.replace(/\.ya?ml$/i, '').replace(/^dashboard[-_]?/, '').replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 			const { importLegacy } = await import('$lib/import/legacy');
-			result = importLegacy(await text(), slug(name, ids), name);
+			result = importLegacy(content, slug(name, ids), name);
 		} catch (e) {
 			error = (e as Error).message;
 		} finally {

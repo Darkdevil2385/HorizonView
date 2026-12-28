@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.3
+
+- **YAML im großen Fenster**: **Als YAML ansehen und speichern** öffnet jetzt ein großes Fenster mit Zeilennummern, Farben, Suche und einer Liste aller Seiten und Karten zum Hinspringen.
+- **Fehler finden und korrigieren**: Fehler erscheinen beim Tippen mit Zeile und Erklärung. **Korrigieren** zeigt, was sich ändert, und behebt es, **Alle korrigieren** erledigt die eindeutigen Stellen auf einmal. Auch unbekannte Geräte und Karten werden gemeldet.
+- **Datei einlesen**: Eine gespeicherte Datei lässt sich direkt in das offene Dashboard übernehmen, ohne ein zweites anzulegen.
+- **YAML in a large window**: line numbers, colours, search and a list of all pages and cards. Errors appear while you type, with line and explanation, and are corrected where possible. **Import file** brings a saved file straight into the open dashboard.
+
+## 1.0.2
+
+- **Dashboards als YAML**: Unter **Dashboards und Benutzer** → **Als YAML ansehen und speichern** siehst du jedes Dashboard als Text, kannst es kopieren, ändern und auf dem Computer speichern, auf Wunsch alle auf einmal. **Übernehmen aus Datei** liest die Dateien wieder ein.
+- **Dashboards as YAML**: under **Dashboards and users** → **View and save as YAML** you see every dashboard as text and can copy, change and save it on your computer, all at once if you like.
+- **Wallbox von Enpal**: Die Karte findet jetzt auch die Knöpfe zum Starten und Stoppen und nimmt immer die echte Ladeleistung.
+
+## 1.0.1
+
+- **Günstig laden**: Im Fenster der Wallbox legst du fest, wann dein Auto lädt: bis zu einem bestimmten Strompreis, in den günstigsten Stunden bis zu einer Uhrzeit oder zu einer festen Zeit. Das Add-on schaltet selbst, auch ohne offenes Dashboard. **Laden starten** geht trotzdem jederzeit. Ohne Plan ändert sich nichts.
+- **Cheap charging**: in the window of the wallbox you decide when your car charges: up to a certain electricity price, in the cheapest hours before a set time, or at a fixed time. The add-on switches by itself, even when no dashboard is open.
+- Wallboxen mit OCPP zeigen „Verbunden, wartet“ statt „Bereit“, wenn das Auto gerade angesteckt wurde.
+
 ## 1.0.0
 
 Die erste Version für alle, mit [Leitfaden auf GitHub](https://github.com/Darkdevil2385/HorizonView/blob/main/docs/de/README.md) auf Deutsch und Englisch. / The first public version, with a [guide on GitHub](https://github.com/Darkdevil2385/HorizonView/blob/main/docs/en/README.md) in German and English.

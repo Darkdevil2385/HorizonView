@@ -145,6 +145,10 @@ Gerichte, Haken und Punkte sind auf allen Geräten gleich, und jeder angemeldete
 
 Bei **Stromverteilung** und **Kosten je Gerät** findet **Geräte suchen** im Reiter **Inhalt** alles, was Strom misst. Hängt ein Gerät hinter einer Steckdose, die auch auf der Karte ist, stelle **Hängt hinter** ein, sonst zählt es doppelt.
 
+**Günstig laden**: Im Fenster der Wallbox stellst du ein, wann das Auto lädt. Zur Wahl stehen eine **Preisgrenze**, die **günstigsten Stunden** bis zu einer Uhrzeit oder eine **feste Zeit**. Das Add-on schaltet selbst, auch ohne offenes Dashboard.
+
+![Günstig laden im Fenster der Wallbox](../images/de/charge.webp)
+
 **Raumluft** und **Verbrauch** von Strom, Wasser und Gas:
 
 ![Seite Luft und Zähler](../images/de/page-air.webp)

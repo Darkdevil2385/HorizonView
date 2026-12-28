@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { migrate } from '../src/lib/migrate.ts';
 import type { Done } from '../src/lib/hints/find.ts';
 import { readFamily, type Family } from '../src/lib/family/family.ts';
+import { checkCharge, type Saved } from '../src/lib/charge/charge.ts';
 import type { Shared } from '../src/lib/shared/shared.ts';
 import { isCode, readLanguage, type LanguageFile } from '../src/lib/languages.ts';
 import type { SeenScreen, Keys, Dashboard, Settings } from '../src/lib/types.ts';
@@ -118,6 +119,18 @@ export class Store {
 	}
 	saveShared(next: Shared) {
 		return this.locked(() => this.write(join(this.dir, 'shared.json'), next));
+	}
+
+	/** Ladepläne samt Fortschritt. Was nicht mehr gültig ist, fällt weg. */
+	async charges(): Promise<Saved[]> {
+		const list = await this.read<Saved[]>(join(this.dir, 'charge.json')).catch(() => undefined);
+		return (Array.isArray(list) ? list : []).flatMap((s) => {
+			const checked = checkCharge(s?.plan);
+			return 'plan' in checked ? [{ ...s, plan: checked.plan, on: s.on === true, got: Number(s.got) || 0, tries: Number(s.tries) || 0 }] : [];
+		});
+	}
+	saveCharges(list: Saved[]) {
+		return this.locked(() => this.write(join(this.dir, 'charge.json'), list));
 	}
 
 	/** Essensplan, Haken und Punkte der Familie */

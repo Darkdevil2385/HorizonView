@@ -6,11 +6,14 @@
 	import type { Config } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import Slider from '$lib/ui/Slider.svelte';
+	import { charges } from '$lib/charge/charge.svelte';
 	import { boxOf } from './box.svelte';
+	import { sayCharge } from './cheap';
 	import { kwh, modeIcon, modeName, PHASES } from './logic';
 
 	let { config }: { config: Config } = $props();
 	const box = boxOf(() => config);
+	$effect(() => charges.watch());
 	let broken = $state('');
 	let amps = $state<number>();
 	const parts = $derived((config.parts as string[] | undefined) ?? ['session', 'soc', 'left', 'total']);
@@ -43,6 +46,7 @@
 		<span class={['end car', { away: !linked }]}>{#if config.image && broken !== config.image}<img src={ha.url(config.image)} alt="" onerror={() => (broken = config.image)} />{:else}<Icon name="mdi:car-electric" size={40} />{/if}</span>
 	</div>
 	{#if box.trouble}<button class="note" onclick={() => app.more('wallbox', config)}><Icon name="mdi:information-outline" size={18} /><span class="cut">{box.trouble}</span></button>{/if}
+	{#if box.plan?.on && config.plan !== false}<button class={['note plan', { good: box.plan.why === 'in' }]} onclick={() => app.more('wallbox', config)}><Icon name="mdi:cash-clock" size={18} /><span class="cut">{sayCharge(box.plan, app.now)}</span></button>{/if}
 	{#if facts.length}<div class="facts">{#each facts as [key, icon, label, value] (key)}<button onclick={() => app.details(config[key])}><Icon name={icon} size={18} /><span><small class="cut">{t(label)}</small><b>{value}</b></span></button>{/each}</div>{/if}
 	{#if modes.length}<div class="modes" role="group" aria-label={t('Lademodus')}>{#each modes as o (o)}<button class={['chip', { on: mode?.state === o }]} aria-pressed={mode?.state === o} disabled={isGone(mode) && mode?.state !== 'unknown'} onclick={() => box.mode(o)}><Icon name={modeIcon(o)} size={16} />{t(modeName(o, options))}</button>{/each}</div>{/if}
 	{#if limit && config.slider !== false && !isGone(limit)}
@@ -147,6 +151,12 @@
 		font-size: 13px;
 		text-align: left;
 		color: var(--warn);
+	}
+	.plan {
+		color: var(--dim);
+	}
+	.good {
+		color: var(--good);
 	}
 	.facts {
 		display: grid;

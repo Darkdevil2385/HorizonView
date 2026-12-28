@@ -102,7 +102,7 @@ Fenster öffnen sich in der Mitte. Unter Einstellungen → Kopfzeile und Menü �
 - **Lichtpunkte**: Bilder, Texte, Symbole oder die Uhrzeit aus leuchtenden Punkten. Unter **Was soll zu sehen sein?** wählst du einen Bereich, nur der wird gezeigt. **Im Wechsel** spielt mehrere nacheinander. Es gibt sie als eigene Karte, in der Medien-Karte unter **Animation** und im Bildschirmschoner. Bei eigenen Bildern nimmt **Motiv freistellen** den Hintergrund weg. Tippe dort auf dein Motiv oder nimm **Von selbst finden**. Beides lädt dafür ein Programm von jsDelivr und Google aus dem Internet, dein Bild wird nicht hochgeladen. **Hintergrund weg** und der Pinsel gehen ohne Internet. Mit Effekte „Sparsam“ steht das fertige Bild still.
 - **Hausansicht**: Räume, Licht, Rollos und Fenster kommen aus den Bereichen in Home Assistant. Antippen zeigt die Geräte des Raums. Mit **Eigenes Bild** legst du Fenster, Tore und Lampen auf ein Foto oder einen Grundriss, ziehen verschiebt sie, die Ecke ändert die Größe.
 - **Gerade wichtig**: Findet selbst, was läuft, z. B. Waschmaschine, Musik, Laden, Saugroboter. Läuft nichts, verschwindet die Karte, wenn du es so einstellst.
-- **Wallbox**: Laden starten und stoppen, Stromstärke und Lademodi. Solarladen regelt die Wallbox (oder evcc, openWB) selbst, HorizonView schaltet nur den Modus um. Unter „Erweitert“ steht jeder Sensor einzeln.
+- **Wallbox**: Laden starten und stoppen, Stromstärke und Lademodi. Solarladen regelt die Wallbox (oder evcc, openWB) selbst, HorizonView schaltet nur den Modus um. Unter „Erweitert“ steht jeder Sensor einzeln. Laden nach Strompreis oder Uhrzeit steht unter **Günstig laden**.
 - **Heizungsanlage**: für Heizkessel und Wärmepumpe. Verteilt sich die Anlage in Home Assistant auf mehrere Geräte, sammelt die Karte alles ein. Ab welchem Wasserdruck sie warnt, stellst du ein. Für einzelne Heizkörper ist die Karte „Klima“ da.
 - **Mähroboter**: Störung, nächster Start und Messer findet die Karte selbst. „Messer wechseln nach“ legt fest, wann sie erinnert, falls dein Mäher keine Grenze kennt.
 - **Kameras**: Klingel, Personen, Pakete und Akku sucht die Karte am Gerät der Kamera. Ring und Nest melden nur ein kurzes Ereignis, wie lange es zu sehen ist, stellst du ein.
@@ -172,6 +172,22 @@ Die Karte **Wochenplan** oder das Fenster einer Heizung, Lampe, Steckdose, eines
 
 Je Gerät entsteht in Home Assistant eine Automation mit dem Namen „Wochenplan …“. Anlegen kann sie nur ein Administrator. Läuft für dasselbe Gerät schon ein Zeitplan, weist HorizonView darauf hin.
 
+## Günstig laden
+
+Wallbox-Karte antippen, dann **Günstig laden** → **Einrichten**. Drei Arten stehen zur Wahl:
+
+- **Preisgrenze**: lädt, solange der Strom höchstens so viel kostet. Der Preis kommt von Tibber oder von einem Sensor in Home Assistant.
+- **Günstigste Stunden**: So lange laden und fertig bis zu einer Uhrzeit, den Rest sucht HorizonView aus. Dafür braucht es die Preise der nächsten Stunden, also Tibber oder einen Sensor mit Preisliste, zum Beispiel Nordpool. Reichen die bekannten Preise noch nicht bis zum Ende, wartet der Plan auf die neuen. Kommen keine, lädt er spät genug, dass die Stunden noch passen. **Pausen erlauben** nimmt auch getrennte Stunden.
+- **Feste Zeit**: von wann bis wann, auch über Mitternacht und nur an bestimmten Tagen.
+
+Das Add-on schaut alle 30 Sekunden nach und schaltet selbst, auch ohne offenes Dashboard. Einrichten kann es nur ein Admin.
+
+- Steckst du das Auto erst später an, entscheidet der Plan in diesem Moment. Läuft die Wallbox dabei von selbst los und ist der Strom zu teuer, hält er sie an.
+- **Laden starten** und **Laden beenden** gehen weiter vor. Das gilt bis zum Abstecken, höchstens einen Tag. **Zurück zum Plan** nimmt es zurück.
+- Schaltest du den Plan aus oder löschst ihn, darf die Wallbox wieder laden.
+- Steht die Wallbox auf Solarladen, entscheidet sie selbst mit. Für den Plan passt meist schnelles Laden. Kann deine Wallbox nur über den Lademodus gesteuert werden, zum Beispiel mit evcc, wählst du einen Modus zum Laden und einen für die übrige Zeit.
+- Nicht gleichzeitig mit einem Ablauf, einem Zeitplan oder der Automatik deines Anbieters benutzen, sonst schalten beide.
+
 ## Grundriss und Raumplaner
 
 Die Karte **Grundriss und Raumplaner** zeigt deine Räume von oben oder schräg mit Wänden. Beim Hinzufügen entsteht der Anfang aus deinen Bereichen in Home Assistant, mit Lampen, Fensterkontakten und Rollos. Zurechtziehen musst du ihn selbst, denn wie deine Räume liegen, weiß Home Assistant nicht.
@@ -231,6 +247,8 @@ Nutzt du die Integration „Horizon Shutters“, zeigt das Fenster weiter deren 
 ## Sichern
 
 Einstellungen → Sichern, Sprache und Code → **Als Datei sichern** lädt das Dashboard herunter. Unter Dashboards und Benutzer → **Übernehmen** liest du die Datei wieder ein, es kommt als neues Dashboard dazu.
+
+Lieber als YAML: Dashboards und Benutzer → **Als YAML ansehen und speichern** öffnet jedes Dashboard als Text in einem großen Fenster. Du kannst ihn kopieren, das offene Dashboard darin ändern, eine Datei einlesen und eines oder alle auf dem Computer speichern. Fehler erscheinen beim Tippen mit Zeile und Erklärung, **Korrigieren** behebt sie, wo es möglich ist. Vor dem Weitergeben durchsehen, denn darin stehen auch eingetragene Passwörter wie das vom Gäste-WLAN.
 
 ## Hinweise
 
@@ -532,6 +550,21 @@ If it feels slow on an older tablet, Settings → Size and screen → Effects �
 
 Tap a light or socket, then **New schedule**. HorizonView creates an automation in Home Assistant whose name starts with “Zeitplan”. It also works when no dashboard is open.
 
+## Cheap charging
+
+Tap the wallbox card, then **Cheap charging** → **Set up**. There are three ways:
+
+- **Price limit**: charges as long as power costs no more than your limit. The price comes from Tibber or a sensor in Home Assistant.
+- **Cheapest hours**: how long to charge and when the car has to be ready, HorizonView finds the hours. This needs the prices of the coming hours, so Tibber or a sensor with a price list such as Nordpool. If the known prices do not reach far enough yet, the plan waits for the new ones, and starts in time if none arrive. **Allow breaks** also uses separate hours.
+- **Fixed time**: from and until, also past midnight and only on certain days.
+
+The add-on checks every 30 seconds and switches by itself, even when no dashboard is open. Only an admin can set it up.
+
+- **Start charging** and **Stop charging** take priority until you unplug, one day at most. **Back to the plan** undoes that.
+- If you turn the plan off or delete it, the wallbox may charge again.
+- If the wallbox is set to solar charging, it also decides for itself. Fast charging usually suits the plan. If your wallbox can only be controlled by its charging mode, for example with evcc, choose one mode for charging and one for the rest of the time.
+- Do not combine it with a routine, a schedule or the automatic charging of your provider, otherwise both will switch.
+
 ## Shutter times
 
 Tap the **clock** on the shutter card or open the window of a shutter, then **Set times**. Shutters follow a time or the sun, with **Not before** and **At the latest** as limits and their own weekend times. With a window contact, closing waits up to eight hours for an open window. HorizonView creates one automation per shutter in Home Assistant, its name starts with “Rollo-Zeiten”. Only administrators can create them; garage doors, gates and doors are excluded.
@@ -541,6 +574,8 @@ If you use the integration “Horizon Shutters”, its times stay as they are un
 ## Backup
 
 Settings → Backup, language and code → **Save as file** downloads the dashboard. Under Dashboards and users → **Import** you read the file again, it is added as a new dashboard.
+
+As YAML: Dashboards and users → **View and save as YAML** opens every dashboard as text in a large window. You can copy it, change the open dashboard, read a file and save one or all on your computer. Errors appear while you type, with line and explanation, and **Correct** fixes them where possible. Check it before you pass it on, it also contains passwords you have entered, such as the guest Wi-Fi.
 
 ## Hints
 

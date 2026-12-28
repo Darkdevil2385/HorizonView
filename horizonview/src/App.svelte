@@ -185,6 +185,7 @@
 		{#if ha.demo && !app.editing}<a class="demo chip" href={location.pathname}>{t('Vorschau mit erfundenen Geräten – beenden')}</a>{/if}
 	{/if}
 {/key}
+{#if app.yaml !== undefined && app.dash && app.editing}{#await import('./shell/YamlEditor.svelte') then { default: YamlEditor }}<YamlEditor />{/await}{/if}
 {#if app.translating !== undefined}{#await import('./shell/Translate.svelte') then { default: Translate }}<Translate />{/await}{/if}
 {#if app.toast}<div class={['toast', { bad: app.toast.bad }]} role="status">{app.toast.text}{#if app.toast.bad && ha.isAdmin}<button aria-label={t('Fehler ansehen')} title={t('Fehler ansehen')} onclick={() => (trouble.from(app.toast!.text), (app.toast = undefined))}><Icon name="mdi:bug-outline" size={19} /></button>{/if}</div>{/if}
 

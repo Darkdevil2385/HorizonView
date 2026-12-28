@@ -3981,8 +3981,8 @@ async function gameArtwork(id, secret, title) {
 		signal: AbortSignal.timeout(1e4)
 	});
 	if (!res.ok) throw new Error(`IGDB antwortet mit ${res.status}`);
-	const wanted = plain$1(title);
-	const score = (g) => (plain$1(g.name) === wanted ? 1e6 : plain$1(g.name).startsWith(wanted) ? 1e5 : 0) + (g.total_rating_count ?? 0);
+	const wanted = plain$2(title);
+	const score = (g) => (plain$2(g.name) === wanted ? 1e6 : plain$2(g.name).startsWith(wanted) ? 1e5 : 0) + (g.total_rating_count ?? 0);
 	const game = (await res.json()).sort((a, b) => score(b) - score(a))[0];
 	if (!game) return void 0;
 	const image = (p) => p?.image_id ? `https://images.igdb.com/igdb/image/upload/t_1080p/${p.image_id}.webp` : void 0;
@@ -3997,17 +3997,17 @@ async function gameArtwork(id, secret, title) {
 var API = "https://api.themoviedb.org/3";
 var IMAGES = "https://image.tmdb.org/t/p";
 var KEEP$1 = 12096e5;
-var plain$1 = (s = "") => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim();
+var plain$2 = (s = "") => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim();
 /** Bester Treffer: gleicher Name zählt am meisten, dann das Jahr, dann die Bekanntheit */
 function bestHit(hits, title, year = "") {
-	const wanted = plain$1(title);
+	const wanted = plain$2(title);
 	const score = (h) => {
 		const names = [
 			h.title,
 			h.name,
 			h.original_title,
 			h.original_name
-		].map(plain$1).filter(Boolean);
+		].map(plain$2).filter(Boolean);
 		const same = names.includes(wanted) ? 1e3 : names.some((n) => n.startsWith(wanted) || wanted.startsWith(n)) ? 400 : 0;
 		const right = year && (h.release_date || h.first_air_date || "").startsWith(year) ? 300 : 0;
 		return same ? same + right + Math.min(200, h.popularity ?? 0) : 0;
@@ -4065,7 +4065,7 @@ async function artwork(store, { tmdb = "", fanart: fan, igdbId, igdbSecret }, ti
 	const file = join(store.dir, "artwork.json");
 	cache ??= readFile(file, "utf8").then((raw) => JSON.parse(raw)).catch(() => ({}));
 	const known = await cache;
-	const key = `${plain$1(title)}|${year}|${game ? "game" : kind}|2`;
+	const key = `${plain$2(title)}|${year}|${game ? "game" : kind}|2`;
 	if (known[key] && Date.now() - known[key].at < KEEP$1) return known[key].art;
 	const active = running.get(key);
 	if (active) return active;
@@ -6668,9 +6668,9 @@ var MAX_KIDS = 40;
 /** So lange bleiben Haken und Mahlzeiten stehen, Mahlzeiten als Vorschläge */
 var TICK_DAYS = 45;
 var MEAL_DAYS = 400;
-var DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+var DAY$1 = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 var line$2 = (v, max) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
-var dayOf = (v) => typeof v === "string" && DAY.test(v) ? v : void 0;
+var dayOf = (v) => typeof v === "string" && DAY$1.test(v) ? v : void 0;
 var slotOf = (v) => SLOTS.find((s) => s === v);
 var whole$1 = (v, max) => typeof v === "number" && Number.isInteger(v) && Math.abs(v) <= max ? v : void 0;
 /** Diese Namen würden im Punktestand etwas anderes treffen als ein Kind */
@@ -6820,6 +6820,529 @@ function readFamily(raw) {
 		entries: list(f.entries)
 	};
 }
+// src/cards/price/logic.ts
+var HOUR$1 = 36e5;
+var TIME_KEYS = [
+	"start_time",
+	"start",
+	"startsAt",
+	"starts_at",
+	"time"
+];
+var PRICE_KEYS = [
+	"price",
+	"total",
+	"value",
+	"price_per_kwh",
+	"price_ct_per_kwh"
+];
+var pick = (entry, keys) => keys.map((key) => entry[key]).find((value) => value !== void 0 && value !== null);
+/** Liste von Preisen in Abschnitte wandeln: sortiert, ohne doppelte und ohne ungültige */
+function toSlots(list, factor = 100) {
+	if (!Array.isArray(list)) return [];
+	const prices = /* @__PURE__ */ new Map();
+	for (const entry of list) {
+		if (!entry || typeof entry !== "object") continue;
+		const start = new Date(pick(entry, TIME_KEYS)).getTime();
+		const raw = pick(entry, PRICE_KEYS);
+		const price = Number(raw);
+		if (raw === void 0 || Number.isNaN(start) || !Number.isFinite(price)) continue;
+		prices.set(start, price * ("price_ct_per_kwh" in entry ? 1 : factor));
+	}
+	const sorted = [...prices].sort((a, b) => a[0] - b[0]);
+	let length = HOUR$1;
+	return sorted.map(([start, price], i) => {
+		const next = sorted[i + 1]?.[0];
+		if (next !== void 0) length = Math.min(next - start, HOUR$1);
+		return {
+			start,
+			end: start + length,
+			price
+		};
+	});
+}
+/** Antwort von `tibber.get_prices`. Ohne Angabe das erste Zuhause mit Preisen. */
+function tibberSlots(response, home) {
+	const prices = response?.prices ?? {};
+	if (home) return toSlots(prices[home]);
+	return Object.values(prices).map((list) => toSlots(list)).find((slots) => slots.length) ?? [];
+}
+/** Macht aus der Einheit eines Preises Cent je kWh */
+function centFactor(unit) {
+	const u = String(unit ?? "").toLowerCase();
+	return /ct|cent|¢|öre/.test(u) ? 1 : /mwh/.test(u) ? .1 : 100;
+}
+/** Preislisten in den Attributen eines Sensors, z. B. Nordpool, EPEX Spot oder Template-Sensoren */
+function sensorSlots(entity) {
+	const a = entity?.attributes ?? {};
+	const factor = centFactor(a.unit_of_measurement ?? a.unit);
+	return toSlots([
+		a.raw_today,
+		a.raw_tomorrow,
+		a.today,
+		a.tomorrow,
+		a.prices,
+		a.data
+	].flatMap((part) => Array.isArray(part) ? part : []), factor);
+}
+var slotAt = (slots, time) => slots.find((slot) => slot.start <= time && time < slot.end);
+/**
+* Günstigstes zusammenhängendes Fenster ab `from`. Der laufende Abschnitt zählt nur mit seinem
+* Rest. Bei gleichem Preis gewinnt das frühere Fenster.
+*/
+function cheapestWindow(slots, hours, from, until = 1e400) {
+	const length = hours * HOUR$1;
+	const ahead = slots.filter((slot) => slot.end > from && slot.start < until).map((slot) => ({
+		...slot,
+		start: Math.max(slot.start, from),
+		end: Math.min(slot.end, until)
+	}));
+	const starts = new Set(ahead.flatMap((slot) => [slot.start, slot.end - length]));
+	let best;
+	for (const start of [...starts].sort((a, b) => a - b)) {
+		const end = start + length;
+		let covered = 0;
+		let sum = 0;
+		for (const slot of ahead) {
+			const part = Math.min(slot.end, end) - Math.max(slot.start, start);
+			if (part <= 0) continue;
+			covered += part;
+			sum += part * slot.price;
+		}
+		if (covered < length) continue;
+		const average = sum / length;
+		if (!best || average < best.average - 1e-9) best = {
+			start,
+			end,
+			average
+		};
+	}
+	return best;
+}
+/** Die günstigsten Abschnitte, auch mit Pausen dazwischen, zusammen `need` ms lang */
+function cheapestParts(slots, need, from, until) {
+	const ahead = slots.filter((s) => s.end > from && s.start < until).map((s) => ({
+		price: s.price,
+		start: Math.max(s.start, from),
+		end: Math.min(s.end, until)
+	}));
+	const taken = [];
+	for (const s of ahead.sort((a, b) => a.price - b.price || a.start - b.start)) {
+		if (need <= 0) break;
+		const part = Math.min(need, s.end - s.start);
+		taken.push([s.start, s.start + part]);
+		need -= part;
+	}
+	return joined(taken);
+}
+/** Was direkt aneinander liegt, zusammenfassen */
+function joined(parts) {
+	const out = [];
+	for (const [a, b] of [...parts].sort((x, y) => x[0] - y[0])) {
+		const last = out.at(-1);
+		if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+		else out.push([a, b]);
+	}
+	return out;
+}
+/** Beginn des Tages in Ortszeit, `days` Tage weiter (stimmt auch bei der Zeitumstellung) */
+function dayStart(time, days = 0) {
+	const d = new Date(time);
+	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime();
+}
+/** Nächster Zeitpunkt für eine Uhrzeit wie „07:00“ */
+function nextTime(time, now) {
+	const [, h, m] = /^(\d{1,2}):(\d{2})/.exec(String(time ?? "")) ?? [];
+	if (h === void 0) return void 0;
+	const at = (days) => {
+		return new Date(dayStart(now, days)).setHours(Number(h), Number(m));
+	};
+	return at(0) > now ? at(0) : at(1);
+}
+// src/cards/wallbox/phase.ts
+var isGone = (e) => !e || e.state === "unavailable" || e.state === "unknown";
+/** Jede Marke nennt es anders. Die Reihenfolge zählt: „charging finished“ ist fertig, nicht am Laden. */
+var STATES = [
+	["error", /(^|_)(error|fault|err(?=_|$)|fehler|storung|stoerung|erratic|mid_failed)/],
+	["free", /disconnected|not_connected|unplugged|no_ev|no_power|^idle$|^available$|getrennt|kein_auto|nicht_verbunden/],
+	["done", /finished|complete|fertig|voll|ev_is_full/],
+	["pause", /paus|suspend|stopped|stop_charging|forced_off|deauthoriz/],
+	["charge", /^(charging|charging_reduced|connected_charging|boosting|start_charging|discharging|ladt|laedt|laden|on|true|2)$|^(charging|ladt|laedt|laden)_/],
+	["wait", /wait|prepar|finishing|warte|connected|verbunden|ready_to_charge|plugged_in|schedul|negotiat|pending|vehicle_detected|car_connected|standby|authoriz|authenticat/],
+	["ready", /ready|bereit|booting|updating/]
+];
+var plain$1 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").replace(/^(no|kein)_(error|fault|fehler)$/, "");
+/** Was die Wallbox gerade tut. Ist ein Wort unbekannt, helfen Kabel, Ladesensor und Leistung weiter. */
+function phaseOf(c, get, watts) {
+	const status = get(c.status);
+	const charging = get(c.charging);
+	const plug = get(c.plug);
+	if (![
+		status,
+		charging,
+		plug,
+		get(c.power),
+		get(c.switch)
+	].some((e) => !isGone(e))) return "gone";
+	if (get(c.fault)?.state === "on") return "error";
+	const word = isGone(status) ? "" : plain$1(status.state);
+	const known = word ? STATES.find(([, test]) => test.test(word))?.[0] : void 0;
+	if (known === "error") return known;
+	if (charging?.state === "on") return "charge";
+	if (plug?.state === "off" && known !== "charge") return "free";
+	if (known && known !== "ready") return known;
+	if ((watts ?? 0) > 100) return "charge";
+	if (plug?.state === "on") return "wait";
+	return "ready";
+}
+// src/lib/charge/charge.ts
+/**
+* Günstig laden: wann die Wallbox laden darf. Der Server rechnet damit alle halbe Minute, der Browser
+* nur für die Anzeige und in der Vorschau. Zeiten in ms, Preise in Cent je kWh.
+*/
+var HOUR = 36e5;
+var DAY = 24 * HOUR;
+var isChargeId = (id) => typeof id === "string" && /^[a-z_]+_[a-z0-9_]{1,200}$/.test(id);
+var TIME$3 = /^([01]\d|2[0-3]):[0-5]\d$/;
+var entity = (v, domains) => typeof v === "string" && new RegExp(`^(${domains})\\.[a-z0-9_]{1,200}$`).test(v) ? v : void 0;
+var option = (v) => typeof v === "string" && v.length > 0 && v.length <= 100 ? v : void 0;
+function checkControl(raw) {
+	switch (raw?.kind) {
+		case "press": {
+			const [start, stop] = [entity(raw.start, "button|input_button|script"), entity(raw.stop, "button|input_button|script")];
+			return start && stop && start !== stop ? {
+				kind: "press",
+				start,
+				stop
+			} : void 0;
+		}
+		case "switch": {
+			const id = entity(raw.entity, "switch|input_boolean");
+			return id ? {
+				kind: "switch",
+				entity: id,
+				...raw.flip === true ? { flip: true } : {}
+			} : void 0;
+		}
+		case "select": {
+			const [id, on, off] = [
+				entity(raw.entity, "select|input_select"),
+				option(raw.on),
+				option(raw.off)
+			];
+			return id && on && off && on !== off ? {
+				kind: "select",
+				entity: id,
+				on,
+				off
+			} : void 0;
+		}
+		case "easee": return typeof raw.device === "string" && /^[a-z0-9]{8,64}$/i.test(raw.device) ? {
+			kind: "easee",
+			device: raw.device
+		} : void 0;
+		case "keba": return { kind: "keba" };
+	}
+}
+/** Prüft fremde Eingaben. Das Ergebnis enthält nur bekannte Felder oder eine Fehlermeldung. */
+function checkCharge(raw) {
+	const r = raw && typeof raw === "object" ? raw : {};
+	if (!isChargeId(r.id)) return { error: "Keine Wallbox gewählt" };
+	const control = checkControl(r.control);
+	if (!control) return { error: "Diese Wallbox lässt sich nicht starten und stoppen" };
+	const kind = r.kind === "time" || r.kind === "cheap" ? r.kind : "price";
+	const plan = {
+		id: r.id,
+		control,
+		kind
+	};
+	for (const [key, domains] of [
+		["status", "sensor|binary_sensor"],
+		["charging", "binary_sensor"],
+		["plug", "binary_sensor"],
+		["power", "sensor"]
+	]) {
+		const id = entity(r[key], domains);
+		if (id) plan[key] = id;
+	}
+	if (kind === "time") {
+		if (!TIME$3.test(String(r.from)) || !TIME$3.test(String(r.to))) return { error: "Ungültige Uhrzeit" };
+		if (r.from === r.to) return { error: "Anfang und Ende sind gleich" };
+		plan.from = r.from;
+		plan.to = r.to;
+		const days = [
+			0,
+			1,
+			2,
+			3,
+			4,
+			5,
+			6
+		].filter((d) => Array.isArray(r.days) && r.days.includes(d));
+		if (days.length && days.length < 7) plan.days = days;
+		return { plan };
+	}
+	plan.source = r.source === "tibber" ? "tibber" : "sensor";
+	if (plan.source === "sensor") {
+		plan.entity = entity(r.entity, "sensor|input_number|number");
+		if (!plan.entity) return { error: "Wähle, woher der Strompreis kommt" };
+	} else if (option(r.home)) plan.home = r.home;
+	if (kind === "price") {
+		const below = Number(r.below);
+		if (r.below === void 0 || r.below === null || r.below === "" || !Number.isFinite(below) || below < -100 || below > 500) return { error: "Trage eine Preisgrenze ein" };
+		plan.below = Math.round(below * 100) / 100;
+		return { plan };
+	}
+	const hours = Number(r.hours);
+	if (!(hours >= .5 && hours <= 12)) return { error: "Zwischen einer halben und 12 Stunden" };
+	if (!TIME$3.test(String(r.until))) return { error: "Ungültige Uhrzeit" };
+	plan.hours = Math.round(hours * 2) / 2;
+	plan.until = r.until;
+	if (r.split === true) plan.split = true;
+	return { plan };
+}
+function commandOf(c, what) {
+	const on = what === "start";
+	switch (c.kind) {
+		case "press": {
+			const id = c[what];
+			const domain = id.split(".")[0];
+			return [`${domain}.${domain === "script" ? "turn_on" : "press"}`, { entity_id: id }];
+		}
+		case "switch": return [`${c.entity.split(".")[0]}.turn_${on !== Boolean(c.flip) ? "on" : "off"}`, { entity_id: c.entity }];
+		case "select": return [`${c.entity.split(".")[0]}.select_option`, {
+			entity_id: c.entity,
+			option: on ? c.on : c.off
+		}];
+		case "easee": return ["easee.action_command", {
+			device_id: c.device,
+			action_command: on ? "resume" : "pause"
+		}];
+		case "keba": return [`keba.${on ? "enable" : "disable"}`, {}];
+	}
+}
+/** Diese Entitäten braucht ein Plan */
+var needs = (p) => [...new Set([
+	p.status,
+	p.charging,
+	p.plug,
+	p.power,
+	p.kind !== "time" ? p.entity : void 0,
+	p.control.kind === "switch" ? p.control.entity : void 0
+].filter((id) => Boolean(id)))];
+/** `tibber`: Preisliste von Tibber, falls der Plan sie nutzt */
+function lookOf(p, get, now, tibber = []) {
+	const power = get(p.power);
+	const watts = Number.parseFloat(power?.state ?? "") * (power?.attributes?.unit_of_measurement === "kW" ? 1e3 : 1);
+	const box = p.control.kind === "switch" ? get(p.control.entity) : void 0;
+	let phase = phaseOf({
+		status: p.status,
+		charging: p.charging,
+		plug: p.plug,
+		power: p.power,
+		switch: p.control.kind === "switch" ? p.control.entity : void 0
+	}, get, Number.isFinite(watts) ? watts : void 0);
+	if (!p.status && !p.charging && !p.power && box && phase !== "free" && phase !== "gone") phase = box.state === "on" !== Boolean(p.control.kind === "switch" && p.control.flip) ? "charge" : "wait";
+	if (![
+		p.status,
+		p.charging,
+		p.plug,
+		p.power,
+		box && "x"
+	].some(Boolean)) phase = "ready";
+	if (p.kind === "time") return {
+		phase,
+		slots: []
+	};
+	const from = p.source === "sensor" ? get(p.entity) : void 0;
+	const slots = p.source === "tibber" ? tibber : sensorSlots(from);
+	const direct = Number.parseFloat(from?.state ?? "") * centFactor(from?.attributes?.unit_of_measurement);
+	return {
+		phase,
+		slots,
+		price: slotAt(slots, now)?.price ?? (Number.isFinite(direct) ? direct : void 0)
+	};
+}
+/** Nächste Zeiten eines festen Plans, die laufende zuerst */
+function windows(p, now) {
+	const at = (day, time) => new Date(dayStart(now, day)).setHours(Number(time.slice(0, 2)), Number(time.slice(3)));
+	const out = [];
+	for (let day = -1; day <= 7; day++) {
+		if (p.days && !p.days.includes((new Date(dayStart(now, day)).getDay() + 6) % 7)) continue;
+		const span = [at(day, p.from), at(p.to <= p.from ? day + 1 : day, p.to)];
+		if (span[1] > now) out.push(span);
+	}
+	return out;
+}
+/** Bis wann es ab `now` ohne Lücke Preise gibt */
+function known(slots, now) {
+	return joined(slots.map((s) => [s.start, s.end])).find(([a, b]) => a <= now && b > now)?.[1] ?? now;
+}
+/** Was der Plan gerade will. `undefined`: nicht zu entscheiden, dann bleibt alles, wie es ist. */
+function wish(s, look, now) {
+	const p = s.plan;
+	const inside = (parts) => parts.some(([a, b]) => a <= now && now < b);
+	if (p.kind === "time") {
+		const parts = windows(p, now);
+		const want = inside(parts);
+		return {
+			want,
+			why: want ? "in" : "out",
+			parts: parts.slice(0, 3)
+		};
+	}
+	if (p.kind === "price") {
+		const parts = joined(look.slots.filter((x) => x.end > now && x.price <= p.below).map((x) => [x.start, x.end]));
+		if (look.price === void 0) return {
+			why: "none",
+			parts
+		};
+		const want = look.price <= p.below;
+		return {
+			want,
+			why: want ? "in" : "out",
+			parts
+		};
+	}
+	const left = p.hours * HOUR - s.got;
+	if (left < 6e4) return {
+		want: false,
+		why: "done",
+		parts: []
+	};
+	const due = s.due;
+	if (due - now <= left) return {
+		want: true,
+		why: "in",
+		parts: [[now, due]]
+	};
+	if (!p.split && s.running) return {
+		want: true,
+		why: "in",
+		parts: [[now, now + left]]
+	};
+	if (known(look.slots, now) < due) return {
+		want: false,
+		why: look.slots.some((x) => x.end > now) ? "later" : "none",
+		parts: []
+	};
+	const best = p.split ? void 0 : cheapestWindow(look.slots, left / HOUR, now, due);
+	const parts = p.split ? cheapestParts(look.slots, left, now, due) : best ? [[best.start, best.end]] : [];
+	const want = inside(parts);
+	return {
+		want,
+		why: want ? "in" : "out",
+		parts
+	};
+}
+/** So oft wird ein Start versucht. Danach will das Auto wohl nicht, zum Beispiel weil es voll ist. */
+var TRIES = 3;
+var GAP = 18e4;
+/** Ein Schritt: neuer Stand und was die Wallbox jetzt tun soll */
+function step(old, look, now) {
+	const s = {
+		...old,
+		last: now
+	};
+	const passed = old.last === void 0 ? 0 : Math.min(3e5, Math.max(0, now - old.last));
+	const { phase } = look;
+	const charging = phase === "charge";
+	if (s.plan.kind === "cheap") {
+		const due = nextTime(s.plan.until, now);
+		if (s.due !== due) Object.assign(s, {
+			due,
+			got: 0,
+			running: false
+		});
+		else if (charging) s.got = Math.min(s.plan.hours * HOUR, s.got + passed);
+	}
+	if (s.hold && now - s.hold.at > DAY) s.hold = void 0;
+	if (phase === "free") Object.assign(s, {
+		hold: void 0,
+		got: 0,
+		running: false,
+		want: void 0,
+		tries: 0,
+		sent: void 0,
+		seen: false
+	});
+	const plan = wish(s, look, now);
+	if (phase === "free" || phase === "gone") return {
+		saved: s,
+		why: phase,
+		parts: plan.parts
+	};
+	const want = s.hold ? s.hold.what === "charge" : plan.want;
+	const why = s.hold?.what ?? plan.why;
+	s.running = !s.hold && plan.want === true;
+	const out = {
+		saved: s,
+		why,
+		parts: plan.parts
+	};
+	if (want === void 0) return out;
+	if (want !== old.want) Object.assign(s, {
+		want,
+		tries: 0,
+		sent: void 0,
+		seen: false
+	});
+	const ready = s.sent === void 0 || now - s.sent >= (s.tries < TRIES ? GAP : 5 * GAP);
+	if (want) {
+		if (charging) s.seen = true;
+		else if (!s.seen && s.tries < TRIES && ready) out.send = "start";
+	} else if (!charging) s.tries = 0;
+	else if (ready) out.send = "stop";
+	if (out.send) Object.assign(s, {
+		sent: now,
+		tries: s.tries + 1,
+		did: out.send
+	});
+	return out;
+}
+/** Vor dem ersten Schritt, nach dem Ändern und nach einem Eingriff von Hand */
+var fresh = (plan, on, old) => ({
+	plan,
+	on,
+	got: old?.plan.kind === "cheap" && plan.kind === "cheap" ? old.got : 0,
+	due: old?.due,
+	hold: old?.hold,
+	did: old?.did,
+	tries: 0
+});
+var held = (s, what, now) => ({
+	...s,
+	hold: what && {
+		what,
+		at: now
+	},
+	want: void 0,
+	running: false,
+	tries: 0,
+	sent: void 0,
+	seen: false
+});
+function statusOf(o, look, error) {
+	const { plan, on, hold, got, tries } = o.saved;
+	const inside = look.slots.flatMap((x) => o.parts.map(([a, b]) => ({
+		ms: Math.min(x.end, b) - Math.max(x.start, a),
+		price: x.price
+	}))).filter((x) => x.ms > 0);
+	const ms = inside.reduce((sum, x) => sum + x.ms, 0);
+	return {
+		plan,
+		on,
+		hold: hold?.what,
+		phase: look.phase,
+		why: o.why,
+		parts: o.parts,
+		average: ms ? inside.reduce((sum, x) => sum + x.ms * x.price, 0) / ms : void 0,
+		price: look.price,
+		got,
+		stuck: tries >= TRIES && !o.saved.seen,
+		error
+	};
+}
 // src/lib/languages.ts
 /** Deutsch und Englisch gehören fest zum Programm */
 var FIXED = ["de", "en"];
@@ -6954,6 +7477,23 @@ var Store = class {
 	}
 	saveShared(next) {
 		return this.locked(() => this.write(join(this.dir, "shared.json"), next));
+	}
+	/** Ladepläne samt Fortschritt. Was nicht mehr gültig ist, fällt weg. */
+	async charges() {
+		const list = await this.read(join(this.dir, "charge.json")).catch(() => void 0);
+		return (Array.isArray(list) ? list : []).flatMap((s) => {
+			const checked = checkCharge(s?.plan);
+			return "plan" in checked ? [{
+				...s,
+				plan: checked.plan,
+				on: s.on === true,
+				got: Number(s.got) || 0,
+				tries: Number(s.tries) || 0
+			}] : [];
+		});
+	}
+	saveCharges(list) {
+		return this.locked(() => this.write(join(this.dir, "charge.json"), list));
 	}
 	/** Essensplan, Haken und Punkte der Familie */
 	async family() {
@@ -8955,6 +9495,11 @@ async function api(o, req, res) {
 			const rev = Number(url.searchParams.get("rev") ?? NaN);
 			return send(200, method === "PUT" ? await familyBook(o.store).change(await body(req)) : await familyBook(o.store).get(rev)), true;
 		}
+		if (what === "charge" && (method === "GET" || method === "PUT" && id)) {
+			if (method === "PUT" && req.headers["x-hv"] !== "1") throw new HttpError(403, "Nicht erlaubt");
+			await needLogin();
+			return send(200, method === "PUT" ? await o.charger.hold(id, (await body(req)).hold) : await o.charger.get()), true;
+		}
 		if (what === "outside" && method === "GET") {
 			await needLogin();
 			if ((await o.store.settings()).outside === false) return send(200, { off: true }), true;
@@ -9100,6 +9645,11 @@ async function api(o, req, res) {
 		if (what === "timers" && method !== "GET") return send(200, await timers(o, req, id)), true;
 		if (what === "shutters" && method !== "GET") return send(200, await shutters(o, req, id)), true;
 		if (what === "weeks" && method !== "GET") return send(200, await weeks(o, req, id)), true;
+		if (what === "charge" && method === "PUT") {
+			const { plan, on } = await body(req);
+			return send(200, await o.charger.save(plan, on !== false)), true;
+		}
+		if (what === "charge" && method === "DELETE" && id) return send(200, await o.charger.remove(id)), true;
 		if (what === "import" && id) {
 			await needAdmin();
 			const name = decodeURIComponent(id);
@@ -9125,6 +9675,162 @@ async function api(o, req, res) {
 		return true;
 	}
 }
+// server/charge.ts
+var EVERY = 3e4;
+var MINUTE$1 = 6e4;
+/** Günstig laden. Läuft hier und nicht im Browser, damit auch nachts ohne offenes Dashboard geladen wird. */
+var Charger = class {
+	store;
+	ask;
+	list = [];
+	seen = /* @__PURE__ */ new Map();
+	loading;
+	queue = Promise.resolve();
+	prices = /* @__PURE__ */ new Map();
+	written = 0;
+	zone = Boolean(process.env.TZ);
+	/** `ask` fehlt, wenn der Server keine eigene Anmeldung bei Home Assistant hat */
+	constructor(store, ask) {
+		this.store = store;
+		this.ask = ask;
+	}
+	/** Nacheinander, damit ein Klick keinen laufenden Schritt überholt */
+	alone(job) {
+		const run = this.queue.then(job, job);
+		this.queue = run.catch(() => {});
+		return run;
+	}
+	load() {
+		this.loading ??= this.store.charges().then((list) => void (this.list = list));
+		return this.loading;
+	}
+	async start() {
+		if (!this.ask) return;
+		await this.load();
+		const go = () => void this.tick().catch((error) => console.error("HorizonView: Ladeplan:", error.message));
+		go();
+		setInterval(go, EVERY).unref();
+	}
+	/** Uhrzeiten gelten dort, wo das Haus steht */
+	async clock() {
+		if (this.zone) return;
+		const { time_zone } = await this.ask("config", "GET");
+		if (time_zone) process.env.TZ = time_zone;
+		this.zone = true;
+	}
+	async tibber(home, now) {
+		const key = home ?? "";
+		const old = this.prices.get(key);
+		const full = old?.slots.some((s) => s.end > dayStart(now, 1) + MINUTE$1);
+		if (old && now - old.at < (full ? 60 : 10) * MINUTE$1) return old.slots;
+		try {
+			const slots = tibberSlots((await this.ask("services/tibber/get_prices?return_response", "POST", {
+				start: new Date(dayStart(now)).toISOString(),
+				end: new Date(dayStart(now, 2)).toISOString()
+			})).service_response, home);
+			this.prices.set(key, {
+				at: now,
+				slots: slots.length ? slots : old?.slots ?? []
+			});
+		} catch (error) {
+			console.error("HorizonView: Keine Preise von Tibber:", error.message);
+			this.prices.set(key, {
+				at: now,
+				slots: old?.slots ?? []
+			});
+		}
+		return this.prices.get(key).slots;
+	}
+	async send(plan, what) {
+		const [service, data] = commandOf(plan.control, what);
+		await this.ask(`services/${service.replace(".", "/")}`, "POST", data);
+	}
+	async one(s, now) {
+		const { plan } = s;
+		const states = /* @__PURE__ */ new Map();
+		await Promise.all(needs(plan).map(async (id) => states.set(id, await this.ask(`states/${id}`, "GET").catch(() => void 0))));
+		const look = lookOf(plan, (id) => states.get(id ?? ""), now, plan.kind !== "time" && plan.source === "tibber" ? await this.tibber(plan.home, now) : []);
+		const out = step(s, look, now);
+		let error;
+		if (out.send) try {
+			await this.send(plan, out.send);
+			console.log(`HorizonView: Ladeplan ${plan.id}: Laden ${out.send === "start" ? "gestartet" : "beendet"}`);
+		} catch (x) {
+			error = x.message;
+			Object.assign(out.saved, {
+				tries: s.tries,
+				did: s.did
+			});
+			console.error(`HorizonView: Ladeplan ${plan.id}:`, error);
+		}
+		else if (out.saved.sent !== void 0 && out.saved.sent === s.sent) error = this.seen.get(plan.id)?.error;
+		this.seen.set(plan.id, statusOf(out, look, error));
+		return out.saved;
+	}
+	async step(force = false) {
+		const now = Date.now();
+		if (!this.list.some((s) => s.on)) return;
+		await this.clock();
+		const before = this.list;
+		this.list = await Promise.all(before.map((s) => s.on ? this.one(s, now) : s));
+		const plain = (list) => JSON.stringify(list.map(({ last, got, ...rest }) => rest));
+		if (force || now - this.written >= 5 * MINUTE$1 || plain(before) !== plain(this.list)) await this.write(now);
+	}
+	async write(now) {
+		this.written = now;
+		await this.store.saveCharges(this.list);
+	}
+	tick = () => this.alone(async () => (await this.load(), this.step()));
+	async get() {
+		if (!this.ask) return {
+			plans: [],
+			off: true
+		};
+		await this.load();
+		return { plans: this.list.map((s) => s.on && this.seen.get(s.plan.id) || {
+			plan: s.plan,
+			on: s.on,
+			phase: "ready",
+			why: "none",
+			parts: [],
+			got: 0
+		}) };
+	}
+	change(id, fn) {
+		if (!this.ask) throw new HttpError(400, "Der Ladeplan läuft nur als Add-on in Home Assistant");
+		return this.alone(async () => {
+			await this.load();
+			const old = this.list.find((s) => s.plan.id === id);
+			const next = fn(old);
+			if (old?.on && old.did === "stop" && !next?.on && (old.plan.control.kind !== "press" || !["free", "gone"].includes(this.seen.get(id)?.why ?? ""))) {
+				await this.send(old.plan, "start").catch((error) => console.error(`HorizonView: Ladeplan ${id}:`, error.message));
+				if (next) next.did = void 0;
+			}
+			this.seen.delete(id);
+			this.list = next ? old ? this.list.map((s) => s === old ? next : s) : [...this.list, next] : this.list.filter((s) => s !== old);
+			await this.write(Date.now());
+			await this.step(true).catch((error) => console.error("HorizonView: Ladeplan:", error.message));
+			return this.get();
+		});
+	}
+	save(sent, on) {
+		const checked = checkCharge(sent);
+		if ("error" in checked) throw new HttpError(400, checked.error);
+		if (this.list.length >= 10 && !this.list.some((s) => s.plan.id === checked.plan.id)) throw new HttpError(400, "Zu viele Geräte");
+		return this.change(checked.plan.id, (old) => fresh(checked.plan, on, old));
+	}
+	hold(id, sent) {
+		const what = sent === "charge" || sent === "stop" ? sent : void 0;
+		return this.change(id, (old) => {
+			if (!old?.on) throw new HttpError(404, "Hier läuft kein Ladeplan");
+			return held(old, what, Date.now());
+		});
+	}
+	remove(id) {
+		if (!isChargeId(id)) throw new HttpError(400, "Unbekannter Ladeplan");
+		return this.change(id, () => void 0);
+	}
+};
 // src/lib/outside/outside.ts
 var POLLEN = [
 	["alder", "Erle"],
@@ -9496,6 +10202,7 @@ var options = {
 		message
 	}) : void 0),
 	outside: new OutsideWeather(),
+	charger: new Charger(store, env.SUPERVISOR_TOKEN ? (path, method, data) => core({ core: supervisor }, void 0, path, method, data) : void 0),
 	admin: new AdminCheck({
 		hassUrl: env.HASS_INTERNAL || env.HASS_URL,
 		supervisorToken: env.SUPERVISOR_TOKEN
@@ -9535,6 +10242,7 @@ try {
 	}
 } catch {}
 await options.shared.start().catch((error) => console.error("HorizonView: Timer und Zettel ließen sich nicht laden", error));
+await options.charger.start().catch((error) => console.error("HorizonView: Ladepläne ließen sich nicht laden", error));
 createServer(async (req, res) => {
 	try {
 		if (await api(options, req, res)) return;

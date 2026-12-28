@@ -1,5 +1,7 @@
 import { sure } from '$lib/guard/sure';
 import { app } from '$lib/app.svelte';
+import { chargeId } from '$lib/charge/charge';
+import { charges } from '$lib/charge/charge.svelte';
 import { ha } from '$lib/ha/ha.svelte';
 import { isGone } from '$lib/ha/format';
 import { t } from '$lib/i18n';
@@ -14,9 +16,12 @@ export function boxOf(config: () => Config) {
 	const watts = $derived(ha.watts(config().power));
 	const phase = $derived(phaseOf(config(), get, watts));
 	const does = $derived(commands(config(), get, ha.registry.get(any ?? '')?.platform));
+	const plan = $derived(any ? charges.of(chargeId(any)) : undefined);
 	return {
 		get any() { return any; },
 		get watts() { return watts; },
+		/** Ladeplan dieser Wallbox */
+		get plan() { return plan; },
 		get phase() { return phase; },
 		/** „Lädt“ oder die eigenen Worte der Wallbox */
 		get text() { return phase === 'ready' && wordOf(config(), get) ? wordOf(config(), get) : t(PHASES[phase][0]); },
@@ -31,7 +36,9 @@ export function boxOf(config: () => Config) {
 		async run(what: 'start' | 'stop') {
 			const command = does[what];
 			if (!command || (config().ask && !sure(what === 'start' ? t('Laden wirklich starten?') : t('Laden wirklich beenden?')))) return;
-			await app.call(...command);
+			// Läuft ein Plan, muss er davon wissen. Sonst hielte er das Laden gleich wieder an.
+			if (plan?.on) await charges.hold(plan.plan.id, what === 'start' ? 'charge' : 'stop');
+			else await app.call(...command);
 		},
 		mode: (option: string) => app.call(`${config().mode.split('.')[0]}.select_option`, { option }, { entity_id: config().mode }),
 		amps: (value: number) => app.call(`${config().limit.split('.')[0]}.set_value`, { value }, { entity_id: config().limit }),

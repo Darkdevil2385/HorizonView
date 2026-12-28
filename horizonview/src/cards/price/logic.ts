@@ -58,13 +58,20 @@ export function tibberSlots(response: unknown, home?: string): PriceSlot[] {
 	);
 }
 
+/** Macht aus der Einheit eines Preises Cent je kWh */
+export function centFactor(unit: unknown): number {
+	const u = String(unit ?? '').toLowerCase();
+	return /ct|cent|¢|öre/.test(u) ? 1 : /mwh/.test(u) ? 0.1 : 100;
+}
+/** Einheit eines Sensors, der nur den Preis von jetzt kennt */
+export const isPriceUnit = (unit: unknown) => /^(€|eur|ct|cent|¢|öre|sek|nok|dkk|pln|zł|kč|czk|huf|ron|chf|gbp|£|p|usd|\$|aud|nzd)\s*\/\s*[km]wh$/i.test(String(unit ?? '').trim());
+
 /** Preislisten in den Attributen eines Sensors, z. B. Nordpool, EPEX Spot oder Template-Sensoren */
 export function sensorSlots(
 	entity: { attributes?: Record<string, unknown> } | undefined
 ): PriceSlot[] {
 	const a = entity?.attributes ?? {};
-	const unit = String(a.unit_of_measurement ?? a.unit ?? '').toLowerCase();
-	const factor = /ct|cent|¢|öre/.test(unit) ? 1 : /mwh/.test(unit) ? 0.1 : 100;
+	const factor = centFactor(a.unit_of_measurement ?? a.unit);
 	const parts = [a.raw_today, a.raw_tomorrow, a.today, a.tomorrow, a.prices, a.data];
 	return toSlots(
 		parts.flatMap((part) => (Array.isArray(part) ? part : [])),
@@ -108,6 +115,29 @@ export function cheapestWindow(
 		if (!best || average < best.average - 1e-9) best = { start, end, average };
 	}
 	return best;
+}
+
+/** Die günstigsten Abschnitte, auch mit Pausen dazwischen, zusammen `need` ms lang */
+export function cheapestParts(slots: PriceSlot[], need: number, from: number, until: number): [from: number, to: number][] {
+	const ahead = slots.filter((s) => s.end > from && s.start < until).map((s) => ({ price: s.price, start: Math.max(s.start, from), end: Math.min(s.end, until) }));
+	const taken: [number, number][] = [];
+	for (const s of ahead.sort((a, b) => a.price - b.price || a.start - b.start)) {
+		if (need <= 0) break;
+		const part = Math.min(need, s.end - s.start);
+		taken.push([s.start, s.start + part]);
+		need -= part;
+	}
+	return joined(taken);
+}
+/** Was direkt aneinander liegt, zusammenfassen */
+export function joined(parts: [number, number][]): [from: number, to: number][] {
+	const out: [number, number][] = [];
+	for (const [a, b] of [...parts].sort((x, y) => x[0] - y[0])) {
+		const last = out.at(-1);
+		if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+		else out.push([a, b]);
+	}
+	return out;
 }
 
 /** Eigene Grenzen in Cent: bis `low` günstig, ab `high` teuer */

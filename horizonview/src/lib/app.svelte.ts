@@ -1,5 +1,6 @@
 import { sure } from './guard/sure';
 import { ha, Refused } from './ha/ha.svelte';
+import type { ChargeAnswer, ChargePlan, Hold } from './charge/charge';
 import type { Announced, AnnounceConfig } from './announce/announce';
 import type { KioskCommand, Kiosks } from './kiosks';
 import type { Done } from './hints/find';
@@ -78,6 +79,11 @@ export const server = {
 	removeShutter: (id: string) => request('DELETE', `shutters/${id}`),
 	saveWeek: (plan: WeekPlan, name: string) => request('PUT', 'weeks', { plan, name }),
 	removeWeek: (id: string) => request('DELETE', `weeks/${id}`),
+	/** Günstig laden */
+	charges: () => request<ChargeAnswer>('GET', 'charge'),
+	saveCharge: (plan: ChargePlan, on: boolean) => request<ChargeAnswer>('PUT', 'charge', { plan, on }),
+	holdCharge: (id: string, hold?: Hold) => request<ChargeAnswer>('PUT', `charge/${id}`, { hold }),
+	removeCharge: (id: string) => request<ChargeAnswer>('DELETE', `charge/${id}`),
 	saveFlow: (flow: Flow, id?: string) => request('PUT', `flows${id ? `/${id}` : ''}`, { flow }),
 	removeOf: (what: 'scenes' | 'flows', id: string) => request('DELETE', `${what}/${id}`),
 	code: (name: string, text: string) => request('PUT', `code/${name}`, { text }),
@@ -232,6 +238,8 @@ class App {
 	languages = $derived<[string, string][]>([['de', 'Deutsch'], ['en', 'English'], ...this.extra.map((l): [string, string] => [l.code, l.name])]);
 	/** Diese Sprache wird gerade übersetzt, `''`: erst auswählen */
 	translating = $state<string>();
+	/** Dashboard, das gerade als YAML offen ist */
+	yaml = $state<string>();
 	/** Übersetztes in der Vorschau, dort speichert der Server nichts */
 	demoWords: Record<string, LanguageAnswer> = {};
 	async languageFile(code: string): Promise<LanguageAnswer> {

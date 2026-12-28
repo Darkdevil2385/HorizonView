@@ -2,42 +2,15 @@ import type { HassEntity } from 'home-assistant-js-websocket';
 import { domainOf, isGone, isOn } from '$lib/ha/format';
 import type { Config } from '$lib/types';
 import { nice } from '../device';
+import type { Control } from '$lib/charge/charge';
+import { phaseOf, plain, STATES, type Phase } from './phase';
+export { phaseOf, type Phase };
 
 type Get = (id: string | undefined) => HassEntity | undefined;
-export type Phase = 'charge' | 'wait' | 'pause' | 'done' | 'free' | 'ready' | 'error' | 'gone';
 export const PHASES: Record<Phase, [text: string, icon: string]> = {
 	charge: ['Lädt', 'mdi:battery-charging'], wait: ['Verbunden, wartet', 'mdi:timer-sand'], pause: ['Pausiert', 'mdi:pause'], done: ['Fertig geladen', 'mdi:battery-check'],
 	free: ['Kein Auto da', 'mdi:ev-plug-type2'], ready: ['Bereit', 'mdi:ev-station'], error: ['Störung', 'mdi:alert-outline'], gone: ['Nicht erreichbar', 'mdi:cloud-off-outline']
 };
-/** Jede Marke nennt es anders. Die Reihenfolge zählt: „charging finished“ ist fertig, nicht am Laden. */
-const STATES: [Phase, RegExp][] = [
-	['error', /(^|_)(error|fault|err(?=_|$)|fehler|storung|stoerung|erratic|mid_failed)/],
-	['free', /disconnected|not_connected|unplugged|no_ev|no_power|^idle$|^available$|getrennt|kein_auto|nicht_verbunden/],
-	['done', /finished|complete|fertig|voll|ev_is_full/],
-	['pause', /paus|suspend|stopped|stop_charging|forced_off|deauthoriz/],
-	['charge', /^(charging|charging_reduced|connected_charging|boosting|start_charging|discharging|ladt|laedt|laden|on|true|2)$|^(charging|ladt|laedt|laden)_/],
-	['wait', /wait|warte|connected|verbunden|ready_to_charge|plugged_in|schedul|negotiat|pending|vehicle_detected|car_connected|standby|authoriz|authenticat/],
-	['ready', /ready|bereit|booting|updating/]
-];
-const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').replace(/^(no|kein)_(error|fault|fehler)$/, '');
-
-/** Was die Wallbox gerade tut. Ist ein Wort unbekannt, helfen Kabel, Ladesensor und Leistung weiter. */
-export function phaseOf(c: Config, get: Get, watts?: number): Phase {
-	const status = get(c.status);
-	const charging = get(c.charging);
-	const plug = get(c.plug);
-	if (![status, charging, plug, get(c.power), get(c.switch)].some((e) => !isGone(e))) return 'gone';
-	if (isOn(get(c.fault))) return 'error';
-	const word = isGone(status) ? '' : plain(status!.state);
-	const known = word ? STATES.find(([, test]) => test.test(word))?.[0] : undefined;
-	if (known === 'error') return known;
-	if (charging?.state === 'on') return 'charge';
-	if (plug?.state === 'off' && known !== 'charge') return 'free';
-	if (known && known !== 'ready') return known;
-	if ((watts ?? 0) > 100) return 'charge';
-	if (plug?.state === 'on') return 'wait';
-	return 'ready';
-}
 /** Eigene Worte der Wallbox, wenn HorizonView sie nicht kennt */
 export function wordOf(c: Config, get: Get): string {
 	const status = get(c.status);
@@ -69,6 +42,17 @@ export function commands(c: Config, get: Get, platform?: string): { start?: Comm
 	if (c.easee) return { start: ['easee.action_command', { device_id: c.easee, action_command: 'resume' }], stop: ['easee.action_command', { device_id: c.easee, action_command: 'pause' }] };
 	if (platform === 'keba') return { start: ['keba.enable', {}], stop: ['keba.disable', {}] };
 	return {};
+}
+
+/** Dasselbe für den Ladeplan auf dem Server. Fehlt, wenn sich das Laden nicht starten und stoppen lässt. */
+export function controlOf(c: Config, get: Get, platform?: string): Control | undefined {
+	const { start, stop } = commands(c, get, platform);
+	if (!start || !stop) return undefined;
+	if (c.start && c.stop) return { kind: 'press', start: c.start, stop: c.stop };
+	if (c.switch) return { kind: 'switch', entity: c.switch };
+	if (c.hold) return { kind: 'switch', entity: c.hold, flip: true };
+	if (c.force) return { kind: 'select', entity: c.force, on: String(start[1].option), off: String(stop[1].option) };
+	return c.easee ? { kind: 'easee', device: c.easee } : { kind: 'keba' };
 }
 
 const MODES: Record<string, string> = {

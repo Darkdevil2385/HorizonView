@@ -10,6 +10,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ROLES } from './find';
 	import { boxOf } from './box.svelte';
+	import Cheap from './Cheap.svelte';
 	import { modeName, PHASES } from './logic';
 
 	let { config }: { config: Config } = $props();
@@ -29,10 +30,11 @@
 			{#if box.trouble}<div class="flex note"><Icon name="mdi:information-outline" size={18} />{box.trouble}</div>{/if}
 			{#if box.action}<button class={['btn', { primary: box.action === 'start' }]} onclick={() => box.run(box.action!)}><Icon name={box.action === 'start' ? 'mdi:play' : 'mdi:stop'} />{box.action === 'start' ? t('Laden starten') : t('Laden beenden')}</button>{/if}
 		</section>
+		<Cheap {config} any={box.any} />
 		{#if sets.length}<section class="glass sheet">{#each sets as [key, label] (key)}<Row id={config[key]} name={t(label)} word={key === 'mode' ? (o) => t(modeName(o, options)) : undefined} />{/each}</section>{/if}
-		{#if rows.length}<section class="glass sheet">{#each rows as [key, label] (key)}<Row id={config[key]} name={t(label)} />{/each}</section>{/if}
 	</div><div class="stack">
 		{#if config.power}<section class="glass sheet"><span class="label">{t('Ladeleistung')} · {t('Letzte 24 Stunden')}</span><Graph lines={[{ id: config.power }]} /></section>{/if}
+		{#if rows.length}<section class="glass sheet">{#each rows as [key, label] (key)}<Row id={config[key]} name={t(label)} />{/each}</section>{/if}
 		<DeviceRows ids={[box.any]} skip={Object.keys(ROLES).map((key) => config[key])} />
 	</div></div>
 {/if}

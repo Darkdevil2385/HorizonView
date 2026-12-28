@@ -12,6 +12,7 @@ import { familyBook } from './family.ts';
 import type { SharedState } from './shared.ts';
 import { languageBook } from './languages.ts';
 import { announcer } from './announce.ts';
+import type { Charger } from './charge.ts';
 import { kioskDesk, ownPort, type Answer } from './kiosk.ts';
 import { pinBook } from './pin.ts';
 import { HttpError, type Store } from './store.ts';
@@ -26,6 +27,7 @@ export interface ApiOptions {
 	store: Store;
 	shared: SharedState;
 	outside: OutsideWeather;
+	charger: Charger;
 	admin: AdminCheck;
 	version: string;
 	hassUrl?: string;
@@ -317,6 +319,12 @@ export async function api(o: ApiOptions, req: IncomingMessage, res: ServerRespon
 			const rev = Number(url.searchParams.get('rev') ?? NaN);
 			return (send(200, method === 'PUT' ? await familyBook(o.store).change(await body(req)) : await familyBook(o.store).get(rev)), true);
 		}
+		if (what === 'charge' && (method === 'GET' || (method === 'PUT' && id))) {
+			// Ansehen und „Jetzt laden“ darf jeder Angemeldete, den Plan selbst ändert unten nur ein Admin
+			if (method === 'PUT' && req.headers['x-hv'] !== '1') throw new HttpError(403, 'Nicht erlaubt');
+			await needLogin();
+			return (send(200, method === 'PUT' ? await o.charger.hold(id!, (await body<{ hold?: unknown }>(req)).hold) : await o.charger.get()), true);
+		}
 		if (what === 'outside' && method === 'GET') {
 			await needLogin();
 			if ((await o.store.settings()).outside === false) return (send(200, { off: true }), true);
@@ -443,6 +451,11 @@ export async function api(o: ApiOptions, req: IncomingMessage, res: ServerRespon
 		if (what === 'timers' && method !== 'GET') return (send(200, await timers(o, req, id)), true);
 		if (what === 'shutters' && method !== 'GET') return (send(200, await shutters(o, req, id)), true);
 		if (what === 'weeks' && method !== 'GET') return (send(200, await weeks(o, req, id)), true);
+		if (what === 'charge' && method === 'PUT') {
+			const { plan, on } = await body<{ plan?: unknown; on?: unknown }>(req);
+			return (send(200, await o.charger.save(plan, on !== false)), true);
+		}
+		if (what === 'charge' && method === 'DELETE' && id) return (send(200, await o.charger.remove(id)), true);
 		if (what === 'import' && id) {
 			await needAdmin();
 			const name = decodeURIComponent(id);

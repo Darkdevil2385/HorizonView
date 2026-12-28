@@ -37,6 +37,9 @@ const edit = (type, tab, n = 0) => `app.editing = true; const c = app.dash.views
 
 const more = (type, n) => ({ size: PC, run: `${view(n)}; await W(500); const c = app.dash.views[${n}].rows.flatMap((r) => r.columns.flatMap((k) => k.cards)).find((c) => c.type === '${type}'); app.more('${type}', c.config)`, ...WINDOW });
 
+/** YAML-Fenster, darin der Text nach einer Änderung */
+const yaml = (next) => ({ size: PC, clip: '.window', pad: 26, run: `app.editing = true; app.yaml = app.dash.id; await W(1500); const box = document.querySelector('.window textarea'); const text = box.value; box.focus(); box.select(); document.execCommand('insertText', false, ${next}); await W(900); document.querySelector('.problem .to')?.click(); await W(200); box.blur(); box.scrollTop = 0` });
+
 /** Raumplaner mit eigenem Bild: ein gezeichneter Plan ohne Räume, darauf Geräte und Elemente */
 const PLAN = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600"><rect width="1000" height="600" fill="#f3efe6"/><g fill="#e4dccb"><path d="M40 40h480v520H40z"/></g><g fill="#d5e3e8"><path d="M520 40h440v250H520z"/></g><g fill="none" stroke="#3d4450" stroke-width="12"><path d="M40 40h920v520H40zM520 40v170M520 290v270M520 290h170M770 290h190"/></g></svg>')}`;
 const OWN = `const de = app.language === 'de'; const thing = (entity, x, y, show, size = 130) => ({ id: entity, entity, x, y, show, size });
@@ -54,6 +57,7 @@ const SHOTS = {
 	'window-climate': { size: PC, run: open({ kind: 'entity', id: 'climate.wohnzimmer' }), ...WINDOW },
 	'window-weather': more('weather', 0),
 	'window-energy': more('energy', 10),
+	charge: { size: PC, run: `${more('wallbox', 10).run}; await W(700); document.querySelector('.cheap summary').click(); await W(200); const i = document.querySelector('.cheap .unit input'); i.value = '22'; i.dispatchEvent(new Event('input', { bubbles: true })); await W(200); document.querySelector('.cheap .form .primary').click(); await W(900); document.querySelector('.cheap summary').click(); await W(300)`, ...WINDOW },
 	'window-vacuum': { size: PC, run: open({ kind: 'entity', id: 'vacuum.robbi' }), ...WINDOW },
 	search: { size: PC, run: open({ kind: 'search' }), ...WINDOW },
 	quick: { size: PC, run: open({ kind: 'quick' }), ...WINDOW },
@@ -86,6 +90,9 @@ const SHOTS = {
 	trouble: { size: PC, run: `setTimeout(() => { throw new TypeError("Cannot read properties of undefined (reading 'temperature')"); }); await W(500); document.querySelector('.trouble button.primary, .trouble .btn')?.click(); await W(200); document.querySelector('.trouble details').open = true`, clip: '.trouble', pad: 26 },
 	translate: { size: PC, run: `app.demoWords.fr = { code: 'fr', name: 'Français', texts: {}, own: { 'Abbrechen': 'Annuler', 'Abfall': 'Déchets', 'Abgelaufen': 'Expiré', 'Akku': 'Batterie', 'Akkustand': 'Niveau de batterie', 'Fertig': 'Terminé', 'Aktion': 'Action', 'Heute': 'Aujourd’hui', 'Alles aus': 'Tout éteindre' } }; app.translating = 'fr'; await W(1500); [...document.querySelectorAll('.translate .tools .chip')].pop().click()`, slow: true },
 	announce: { size: PC, run: `app.settings = { ...app.settings, announce: { on: true } }; ${open({ kind: 'announce' })}`, ...WINDOW },
+	yaml: yaml('text'),
+	'yaml-error': yaml(`text.replace('name: Start', 'name:Start').replace('type: weather', 'type: wether')`),
+	'yaml-hint': yaml(`text.replace('type: weather', 'type: wether').replace('scene.entspannen', 'scene.entspanen').replace('days: 5', "days: '5'")`),
 	first: { size: PC, run: 'ha.demo = false; app.panel = undefined; app.dash = undefined', bare: true }
 };
 /** Eine Karte allein im ganzen Fenster */

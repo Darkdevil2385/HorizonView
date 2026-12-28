@@ -75,6 +75,12 @@ describe('Mähroboter', () => {
 
 describe('Wallbox', () => {
 	const only = () => wallbox.find(here())[0]?.config;
+	it('Enpal: Start, Stopp und Ladeleistung, nicht die angebotene', () => {
+		const id = (d: string, x: string) => `${d}.enpal_wallbox_${x}`;
+		home({ e: { platform: 'enpal_webparser', name: 'Wallbox', list: [[id('button', 'ladevorgang_starten')], [id('button', 'ladevorgang_stoppen')], [id('button', 'modus_eco_aktivieren')], [id('select', 'mode'), null, {}, 'unknown'], [id('sensor', 'power_connector_1_offered'), null, u('W', 'power')], [id('sensor', 'power_connector_1_charging_requested'), null, u('W', 'power')], [id('sensor', 'power_connector_1_charging_raw'), null, u('W', 'power')], [id('sensor', 'power_connector_1_charging'), null, u('W', 'power'), '2'], [id('sensor', 'energy_connector_1_charged_total'), null, u('kWh', 'energy')], [id('sensor', 'status_connected'), null, {}, '1'], [id('sensor', 'status'), null, {}, 'available'], [id('sensor', 'version_sw'), null, {}, '2.0'], [id('switch', 'charging'), null, {}, 'off']] } });
+		expect(only()).toEqual({ name: 'Wallbox', status: id('sensor', 'status'), power: id('sensor', 'power_connector_1_charging'), total: id('sensor', 'energy_connector_1_charged_total'), mode: id('select', 'mode'), switch: id('switch', 'charging'), start: id('button', 'ladevorgang_starten'), stop: id('button', 'ladevorgang_stoppen') });
+		expect(phaseOf(only()!, get, 2)).toBe('free');
+	});
 	it('Easee: pausiert über den eigenen Befehl', () => {
 		home({ d1: { platform: 'easee', name: 'Garage', list: [['sensor.g_status', 'easee_status', {}, 'charging'], ['sensor.g_power', 'power', u('kW', 'power'), '7.2'], ['sensor.g_session', 'session_energy', u('kWh', 'energy')], ['sensor.g_life', 'lifetime_energy', u('kWh', 'energy')], ['switch.g_en', 'is_enabled'], ['switch.g_smart', 'smart_charging']] } });
 		expect(only()).toEqual({ name: 'Garage', status: 'sensor.g_status', power: 'sensor.g_power', session: 'sensor.g_session', total: 'sensor.g_life', easee: 'd1' });

@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { AdminCheck } from './admin.ts';
 import { api, core } from './api.ts';
+import { Charger } from './charge.ts';
 import { OutsideWeather } from './outside.ts';
 import { SharedState } from './shared.ts';
 import { Store } from './store.ts';
@@ -21,6 +22,7 @@ const options = {
 	store,
 	shared: new SharedState(store, env.SUPERVISOR_TOKEN ? (service, message) => core({ core: supervisor }, undefined, `services/${service.replace('.', '/')}`, 'POST', { title: 'HorizonView', message }) : undefined),
 	outside: new OutsideWeather(),
+	charger: new Charger(store, env.SUPERVISOR_TOKEN ? (path, method, data) => core({ core: supervisor }, undefined, path, method, data) : undefined),
 	admin: new AdminCheck({ hassUrl: env.HASS_INTERNAL || env.HASS_URL, supervisorToken: env.SUPERVISOR_TOKEN }),
 	version,
 	hassUrl: env.HASS_URL || undefined,
@@ -64,6 +66,8 @@ try {
 }
 
 await options.shared.start().catch((error) => console.error('HorizonView: Timer und Zettel ließen sich nicht laden', error));
+
+await options.charger.start().catch((error) => console.error('HorizonView: Ladepläne ließen sich nicht laden', error));
 
 createServer(async (req, res) => {
 	try {

@@ -88,6 +88,10 @@ Meals, ticks and points are the same on every device, and every signed-in user c
 
 For **Power distribution** and **Cost per device**, **Find devices** in the **Content** tab lists everything that meters power. If a device is behind a plug that is also on the card, set **Is behind**, otherwise it counts twice.
 
+**Cheap charging**: in the window of the wallbox you set when the car charges. Choose a **price limit**, the **cheapest hours** before a set time or a **fixed time**. The add-on switches by itself, even when no dashboard is open.
+
+![Cheap charging in the window of the wallbox](../images/en/charge.webp)
+
 **Room air** and **Consumption** of electricity, water and gas:
 
 ![Air and meters page](../images/en/page-air.webp)

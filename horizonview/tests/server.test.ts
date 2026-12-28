@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api } from '../server/api';
 import { OutsideWeather } from '../server/outside';
+import { Charger } from '../server/charge';
 import { SharedState } from '../server/shared';
 import { Store } from '../server/store';
 import { dashboard, view } from '../src/lib/layout/tree';
@@ -25,7 +26,7 @@ beforeAll(async () => {
 	writeFileSync(join(dir, 'sprachen/nl.json'), JSON.stringify({ code: 'nl', name: 'Nederlands', texts: { Heute: 'Vandaag', Morgen: 'Morgen' } }));
 	writeFileSync(join(dir, 'sprachen/kaputt.json'), '{');
 	const store = new Store(join(dir, 'data'));
-	const options = { store, shared: new SharedState(store), outside: new OutsideWeather(), admin: { allowed: async () => admin, known: async () => known, who: async () => ({ id: user, admin }) } as any, version: '0', core: { url: '' }, hassInternal: '', shareDir: dir, mediaDir: join(dir, 'built'), languagesDir: join(dir, 'sprachen'), mdiFile: join(import.meta.dirname, '../node_modules/@iconify-json/mdi/icons.json') };
+	const options = { store, shared: new SharedState(store), outside: new OutsideWeather(), charger: new Charger(store), admin: { allowed: async () => admin, known: async () => known, who: async () => ({ id: user, admin }) } as any, version: '0', core: { url: '' }, hassInternal: '', shareDir: dir, mediaDir: join(dir, 'built'), languagesDir: join(dir, 'sprachen'), mdiFile: join(import.meta.dirname, '../node_modules/@iconify-json/mdi/icons.json') };
 	server = createServer(async (req, res) => void ((await api(options, req, res)) || res.writeHead(404).end()));
 	await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
 	base = `http://127.0.0.1:${(server.address() as any).port}`;

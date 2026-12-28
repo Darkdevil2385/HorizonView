@@ -12,13 +12,16 @@ const DOMAINS = new Set('alarm_control_panel automation binary_sensor button cal
 const NOT = new Set(['service', 'perform_action', 'action', 'name', 'title', 'text', 'css', 'code', 'url', 'image', 'picture', 'icon', 'type']);
 const isId = (s: string) => /^[a-z_]+\.[a-z0-9_]+$/.test(s) && DOMAINS.has(s.split('.')[0]);
 
+/** Steht unter diesem Namen ein Gerät? */
+export const isEntity = (name: string, value: unknown): value is string => typeof value === 'string' && !NOT.has(name) && isId(value);
+
 /** Geht alle Texte durch. Gibt `fn` etwas zurück, wird der Text ersetzt. */
 function walk(node: unknown, fn: (id: string) => string | undefined | void, key = '') {
 	if (!node || typeof node !== 'object') return;
 	for (const [k, value] of Object.entries(node)) {
 		const name = Array.isArray(node) ? key : k;
 		if (typeof value !== 'string') walk(value, fn, name);
-		else if (!NOT.has(name) && isId(value)) {
+		else if (isEntity(name, value)) {
 			const next = fn(value);
 			if (next) (node as Record<string, unknown>)[k] = next;
 		}

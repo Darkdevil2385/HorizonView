@@ -206,6 +206,7 @@ export const ITEMS: Item[] = [
 	{ page: 'dashboards', at: 'list', name: 'Dashboard wechseln', words: 'profil wall tablet auswählen' },
 	{ page: 'dashboards', at: 'new', name: 'Neues Dashboard', words: 'anlegen leer kopie profil', when: real },
 	{ page: 'dashboards', at: 'import', name: 'Übernehmen aus Datei oder altem Horizon', words: 'import yaml laden', when: real },
+	{ page: 'dashboards', at: 'yaml', name: 'Als YAML ansehen und speichern', words: 'export sichern backup datei herunterladen code quelltext kopieren weitergeben' },
 	{ page: 'dashboards', at: 'default', name: 'Als Standard', words: 'neue geräte startet mit', when: () => real() && app.list.length > 1 && app.dash?.id !== app.settings.defaultDashboard },
 	{ page: 'dashboards', at: 'share', name: 'Auf andere Dashboards übertragen', words: 'kopieren gleich angleichen', when: () => app.list.length > 1 },
 	{ page: 'dashboards', at: 'users', name: 'Wer sieht welches Dashboard?', words: 'benutzer zuweisen rechte festes personen', when: () => app.list.length > 1 },

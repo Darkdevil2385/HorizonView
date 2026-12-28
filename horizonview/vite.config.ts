@@ -7,6 +7,7 @@ import { AdminCheck } from './server/admin.ts';
 import { api } from './server/api.ts';
 import en from './src/lib/en.ts';
 import { OutsideWeather } from './server/outside.ts';
+import { Charger } from './server/charge.ts';
 import { SharedState } from './server/shared.ts';
 import { Store } from './server/store.ts';
 
@@ -22,7 +23,7 @@ function devApi(hassUrl: string): Plugin {
 			const options = {
 				store,
 				shared: new SharedState(store),
-				outside: new OutsideWeather(),
+				outside: new OutsideWeather(), charger: new Charger(store),
 				admin: new AdminCheck({ hassUrl }),
 				version,
 				hassUrl,

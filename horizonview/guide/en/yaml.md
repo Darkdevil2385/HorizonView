@@ -8,7 +8,7 @@
 |---|---|
 | a card from Home Assistant or HACS | **Add card → Card from Home Assistant** |
 | a dashboard from the old Horizon (`dashboard….yaml`) | Settings → **Dashboards and users** → **Import from a file or the old Horizon** |
-| a saved HorizonView dashboard (`.json`) | in the same place |
+| a saved HorizonView dashboard (`.json` or `.yaml`) | in the same place |
 
 Regular Home Assistant dashboards cannot be imported as a whole, but you can add their cards one by one.
 
@@ -27,6 +27,30 @@ entities:
 ```
 
 Cards from HACS must already be installed in Home Assistant. Such a card takes a little longer to load the first time.
+
+## Dashboards as YAML
+
+Settings → **Dashboards and users** → **View and save as YAML** shows every dashboard as text in a large window: all pages and cards to jump to on the left, the text in the middle, the check on the right.
+
+![A dashboard as YAML](../images/en/yaml.webp)
+
+### Save and change a file
+
+- **Save file** stores it as `.yaml` on your computer, **Save all … dashboards** stores each one in its own file.
+- You can change the open dashboard directly in the text, another one after **Open and edit**. **Import file** replaces the text with a file from your computer. **Apply changes** shows the result at once, **Done** saves it.
+- **Import from a file or the old Horizon** reads the file again, as a new dashboard.
+- Check the file before you pass it on. It contains the names of your devices and passwords you have entered, for example of the guest Wi-Fi.
+
+### Find and correct errors
+
+![Error with line and correction](../images/en/yaml-error.webp)
+
+- **Errors** appear while you type, with line and explanation, for example a missing space, wrong indentation or a duplicate id. While there is one, the text cannot be applied.
+- **Correct** shows beforehand what will change. **Correct all** handles the clear cases at once, you always confirm similar device names yourself. Ctrl+Z takes it back.
+
+![Hints with suggestions](../images/en/yaml-hint.webp)
+
+- **Hints** point out what can be applied but was probably not intended: devices Home Assistant does not know or a card that does not exist.
 
 ## Backups
 

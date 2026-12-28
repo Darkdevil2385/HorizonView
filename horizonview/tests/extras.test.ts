@@ -8,6 +8,7 @@ import { bestHit, bestLogo } from '../server/artwork';
 import { keys, keySources } from '../server/keys';
 import { proxyPath } from '../server/proxy';
 import { OutsideWeather } from '../server/outside';
+import { Charger } from '../server/charge';
 import { SharedState } from '../server/shared';
 import { Store } from '../server/store';
 import { companions } from '../src/cards/cameras/logic';
@@ -98,7 +99,7 @@ describe('Server: eigener Code und Schlüssel', () => {
 	const call = (method: string, path: string, body?: unknown) => fetch(`${base}/hv/${path}`, { method, headers: { 'x-hv': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
 	beforeAll(async () => {
 		const store = new Store(dir);
-		const options = { store, shared: new SharedState(store), outside: new OutsideWeather(), admin: { allowed: async () => true, known: async () => true, who: async () => ({ id: 'x', admin: true }) } as any, version: '0', core: { url: 'http://127.0.0.1:1', token: 'geheim' }, hassInternal: '', shareDir: dir, mediaDir: '', mdiFile: '' };
+		const options = { store, shared: new SharedState(store), outside: new OutsideWeather(), charger: new Charger(store), admin: { allowed: async () => true, known: async () => true, who: async () => ({ id: 'x', admin: true }) } as any, version: '0', core: { url: 'http://127.0.0.1:1', token: 'geheim' }, hassInternal: '', shareDir: dir, mediaDir: '', mdiFile: '' };
 		server = createServer(async (req, res) => void ((await api(options, req, res)) || res.writeHead(404).end()));
 		await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
 		base = `http://127.0.0.1:${(server.address() as any).port}`;

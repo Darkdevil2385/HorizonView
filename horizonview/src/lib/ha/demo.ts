@@ -405,6 +405,10 @@ export class DemoBackend implements Backend {
 		if (domain === 'adguard' && data.url) for (const e of Object.values(this.states)) if (e.attributes.url === data.url) this.set(e.entity_id, { state: name === 'enable_url' ? 'on' : 'off' });
 		if (name === 'set_blocked_services') this.set('sensor.adguard_pro_gesperrt', { state: String(data.ids.length), attributes: { blocked_ids: data.ids } });
 		if (name === 'set_custom_rules') this.set('sensor.adguard_pro_regeln', { attributes: { rules: data.rules } });
+		if (ids.includes('switch.ladestation_laden')) {
+			this.set('sensor.ladestation_status', { state: name === 'turn_on' ? 'charging' : 'awaiting_start' });
+			this.set('sensor.ladestation_leistung', { state: name === 'turn_on' ? '7400' : '0' });
+		}
 		for (const id of ids) {
 			const old = this.states[id];
 			if (!old) continue;

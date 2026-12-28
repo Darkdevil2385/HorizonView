@@ -13,6 +13,7 @@
 	import ImportPanel from './ImportPanel.svelte';
 	import Scope from './Scope.svelte';
 	import Users from './Users.svelte';
+	import Yaml from './Yaml.svelte';
 
 	/** Dashboards wechseln, anlegen, zuordnen und löschen */
 	let { find }: { find?: string } = $props();
@@ -73,6 +74,10 @@
 			{#if importing}<div class="box"><ImportPanel ondone={() => ((importing = false), (app.panel = undefined), (app.editing = false))} /></div>{/if}
 		</section>
 	{/if}
+	<h3>{t('YAML')}</h3>
+	<section {@attach spot('yaml')}>
+		<Yaml />
+	</section>
 	{#if app.list.length > 1}
 		<h3>{t('Wer sieht welches Dashboard?')}</h3>
 		<section {@attach spot('users')}><Scope of="all" /><Users /></section>
