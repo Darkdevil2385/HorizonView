@@ -33,6 +33,8 @@ const DOMAINS = 'ai_task|alarm_control_panel|assist_satellite|automation|binary_
 /** `secrets`: Namen von Personen, Räumen und Geräten */
 export function clean(text: string, secrets: string[] = []): string {
 	let out = text
+		// Svelte nennt im fertigen Programm nur eine Adresse, ihr Ende ist der Name des Fehlers
+		.replace(/https:\/\/svelte\.dev\/e\/(\w+)/g, 'Svelte: $1')
 		// Von Adressen bleibt nur die Programmdatei
 		.replace(/(?:https?|wss?|blob|file|[a-z-]+-extension):\/*[^\s()'"“”]+/gi, (url) => /([\w.-]+\.(?:m?js|ts|svelte))(?:\?[^:]*)?((?::\d+)*)/.exec(url.split('/').pop() ?? '')?.slice(1).join('') || '…')
 		.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '…')

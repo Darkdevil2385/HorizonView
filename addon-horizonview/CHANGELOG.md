@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.7
+
+### Deutsch
+
+**Behoben**
+
+- **Energie zeigte „Diese Karte hat einen Fehler“**: Das passierte, wenn sich zwei Geräte aus dem Energie-Dashboard von Home Assistant denselben Leistungssensor teilen, zum Beispiel Heizen und Kühlen einer Klimaanlage. Der Sensor steht jetzt einmal da.
+- **Doppelte Einträge**: Steht ein Gerät in einer Karte zweimal, zum Beispiel nach einer Änderung im YAML, zeigt HorizonView es einmal. Vorher brach die ganze Karte ab. Das gilt für alle Karten.
+
+**Neu und geändert**
+
+- **Fehler melden**: Im Bericht steht jetzt auch bei solchen Fehlern der Name des Fehlers.
+
+Du musst nichts neu einrichten.
+
+### English
+
+**Fixed**
+
+- **Energy showed “This card has an error”**: This happened when two devices from the Home Assistant energy dashboard share the same power sensor, for example heating and cooling of an air conditioner. The sensor is now listed once.
+- **Duplicate entries**: If a device is listed twice in a card, for example after a change in YAML, HorizonView shows it once. Before, the whole card stopped working. This applies to all cards.
+
+**New and changed**
+
+- **Reporting errors**: The report now includes the name of the error for this kind of problem, too.
+
+You do not have to set anything up again.
+
 ## 1.0.6
 
 ### Deutsch

@@ -78,6 +78,8 @@ export function fromPrefs(prefs: Record<string, any> | undefined, home: Home): C
 	const extras = devices
 		.map((d) => ({ entity: exists(d.stat_rate) ? d.stat_rate : powerBy(d.stat_consumption), name: d.name as string | undefined }))
 		.filter((d) => d.entity)
+		// Zwei Zähler am selben Gerät, etwa Heizen und Kühlen, haben nur eine Leistung. Sie steht einmal da und trägt dann ihren eigenen Namen.
+		.flatMap((d, i, all) => (all.findIndex((o) => o.entity === d.entity) < i ? [] : [all.filter((o) => o.entity === d.entity).length > 1 ? { entity: d.entity, name: undefined } : d]))
 		.slice(0, 8)
 		.map((d) => ({ entity: d.entity!, ...(d.name ? { name: d.name } : {}) }));
 	if (extras.length) c.extras = extras;

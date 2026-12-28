@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { onceKeys } from './scripts/once.ts';
 import { AdminCheck } from './server/admin.ts';
 import { api } from './server/api.ts';
 import en from './src/lib/en.ts';
@@ -64,6 +65,15 @@ function inlineCss(): Plugin {
 	};
 }
 
+/** Doppelte Einträge in Listen: siehe `scripts/once.ts` */
+function onceEach(): Plugin {
+	return {
+		name: 'hv-once',
+		enforce: 'pre',
+		transform: (code, id) => (/[\\/]src[\\/].*\.svelte$/.test(id) ? { code: onceKeys(code), map: null } : undefined)
+	};
+}
+
 /** Wo ein Text vorkommt, eine Ziffer je Eintrag in `en.ts`: 0 auf den Seiten, 1 in Karten, 2 beim Bearbeiten, 3 sonst. Beim Übersetzen kommt zuerst, was jeder sieht. */
 function textAreas(): Plugin {
 	const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : /\.(svelte|ts)$/.test(f.name) ? [join(dir, f.name)] : []));
@@ -91,7 +101,7 @@ function textAreas(): Plugin {
 
 export default defineConfig(({ mode }) => ({
 	base: './',
-	plugins: [svelte(), textAreas(), devApi(loadEnv(mode, root, '').HASS_URL ?? ''), inlineCss()],
+	plugins: [onceEach(), svelte(), textAreas(), devApi(loadEnv(mode, root, '').HASS_URL ?? ''), inlineCss()],
 	resolve: { alias: { $lib: join(root, 'src/lib'), $cards: join(root, 'src/cards') } },
 	build: { outDir: 'build/web', emptyOutDir: true, cssCodeSplit: false, modulePreload: false, target: 'es2022', license: { fileName: 'packages.json' } },
 	server: { port: 5180, strictPort: true, fs: { allow: [root] } },
