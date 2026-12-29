@@ -228,7 +228,7 @@
 	{:else if problem}<small class="problem" role="alert">{problem}</small>{:else}<small>{t('Lädt …')}</small>{/if}
 	<div class="two">
 		<button type="button" class="btn" onclick={onclose}>{t('Abbrechen')}</button>
-		{#if pixels}<button type="button" class="btn primary" disabled={Boolean(busy)} onclick={save}>{t('Übernehmen')}</button>{/if}
+		{#if pixels}<button type="button" class="btn primary" disabled={Boolean(busy)} onclick={save}>{t('Fertig')}</button>{/if}
 	</div>
 </div>
 

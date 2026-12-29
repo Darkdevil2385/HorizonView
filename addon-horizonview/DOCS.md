@@ -87,7 +87,7 @@ Fenster öffnen sich in der Mitte. Unter Einstellungen → Kopfzeile und Menü �
 - **Klima**: Für die **Schnellwahl** stellst du die Klimaanlage so ein, wie du sie brauchst, und drückst in den Einstellungen der Karte **Jetzige Einstellung merken**.
 - **Raum**: Ansicht **Kachel**, **Foto** oder **Geräteliste**. Unter **Schnelltasten** wählst du Geräte und Szenen, die du direkt auf der Karte schaltest.
 - **Rollos**: **Feste Positionen** sind Knöpfe wie 30 % oder 50 %. Beim einzelnen Rollo stehen Aussehen (Rollo, Vorhang, Tor), Fensterkontakt und **Vor dem Öffnen nachfragen**. Die Rückfrage gilt nur auf dieser Karte. Die **Uhr** öffnet die Zeiten, siehe „Rollo-Zeiten“.
-- **Personen**: Ansicht **Liste**, **Große Bilder**, **Nur Bilder** oder **Landkarte**. Den Akku findet die Karte selbst, wenn das Handy die App von Home Assistant nutzt.
+- **Personen**: Ansicht **Liste**, **Große Bilder**, **Nur Bilder** oder **Landkarte**. Den Akku findet die Karte selbst, wenn das Handy die App von Home Assistant nutzt. Unter **Bild** lädst du ein eigenes Bild hoch, danach legst du in der runden Schablone fest, welcher Teil zu sehen ist: ziehen verschiebt, Regler, Mausrad oder zwei Finger ändern die Größe. Bleibt etwas frei, wählst du die **Farbe dahinter**. **Ausschnitt wählen** öffnet sie wieder. Das Bild selbst bleibt, wie es ist. Bei Kindern geht es genauso.
 - **To-do-Liste**: Unter **Schnell hinzufügen** trägst du mit Komma getrennt ein, was du oft brauchst. Steht ein Eintrag schon abgehakt auf der Liste, wird er wieder geöffnet.
 - **Alarmanlage**: Trage **Fenster und Türen** ein, dann siehst du, was noch offen ist. Mit **Tastenfeld: Erst beim Schalten** bleibt die Karte klein.
 - **Logbuch**: Ansicht **Liste**, **Zeitstrahl** oder **Nur das Letzte je Gerät**.

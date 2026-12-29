@@ -176,7 +176,7 @@ function checkContent(raw: unknown, lines: string[], known: Known): Problem[] {
 		list.forEach((item, n) => (isMap(item) ? fn(item, [...to, n]) : add('error', [...to, n], t('Dieser Eintrag ist unvollständig. Prüfe die Einrückung.'))));
 	}
 	function fields(config: Record<string, unknown>, path: Path, all: Field[]) {
-		names(config, path, [...new Set(all.map((f) => f.key))], true);
+		names(config, path, [...new Set(all.flatMap((f) => [f.key, ...(f.type === 'image' && f.crop ? [f.crop] : [])]))], true);
 		for (const key of Object.keys(config)) {
 			const same = all.filter((f) => f.key === key);
 			const v = config[key];

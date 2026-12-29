@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.0.9
+
+### Deutsch
+
+**Neu und geändert**
+
+- **Profilbild frei verschieben**: In der runden Schablone lässt sich das Bild jetzt auch über den Rand hinaus schieben und kleiner machen als der Kreis. Bleibt etwas frei, wählst du die **Farbe dahinter**, sonst ist dort die Farbe der Karte zu sehen. Dicht am Rand und in der Mitte rastet das Bild ein.
+- Hast du mit 1.0.8 schon einen Ausschnitt gewählt, sieh ihn dir einmal an und stell ihn bei Bedarf neu ein.
+
+### English
+
+**New and changed**
+
+- **Move profile pictures freely**: In the round template you can now drag the picture beyond the edge and make it smaller than the circle. If part of the circle stays empty, choose the **Color behind it**, otherwise the color of the card shows. Close to the edge and in the middle the picture snaps into place.
+- If you already chose a crop with 1.0.8, take a look at it and set it again if needed.
+
+## 1.0.8
+
+### Deutsch
+
+**Behoben**
+
+- **Verzerrte Profilbilder**: Bei Personen zog ein Bild im Hochformat den runden Rahmen in der Ansicht **Große Bilder** auseinander. Der Rahmen bleibt jetzt immer rund, bei jedem Format.
+
+**Neu und geändert**
+
+- **Ausschnitt selbst wählen**: Lädst du bei einer Person oder einem Kind ein Bild hoch, liegt danach eine runde Schablone darüber. Zieh das Bild an seine Stelle und mach es mit dem Regler, dem Mausrad oder zwei Fingern größer oder kleiner. **Fertig** übernimmt den Ausschnitt, **Zurücksetzen** stellt den Anfang wieder her.
+- **Jederzeit änderbar**: Mit **Ausschnitt wählen** änderst du ihn später wieder. Dein Bild selbst wird nicht beschnitten. Es geht auch mit dem Bild, das aus Home Assistant kommt.
+
+**Vereinfacht**
+
+- **Bild** steht bei Personen und Kindern jetzt gleich oben und nicht mehr unter **Weitere Einstellungen**.
+
+Du musst nichts neu einrichten.
+
+### English
+
+**Fixed**
+
+- **Distorted profile pictures**: For people, a portrait picture stretched the round frame in the **Large pictures** view. The frame now always stays round, whatever the format.
+
+**New and changed**
+
+- **Choose the crop yourself**: When you upload a picture for a person or a child, a round template is placed over it. Drag the picture into place and make it larger or smaller with the slider, the mouse wheel or two fingers. **Done** applies it, **Reset** goes back to the start.
+- **Change it any time**: **Choose the crop** lets you adjust it later. Your picture itself is not cut. It also works with the picture that comes from Home Assistant.
+
+**Simplified**
+
+- **Picture** is now shown right away for people and children instead of under **More settings**.
+
+You do not have to set anything up again.
+
 ## 1.0.7
 
 ### Deutsch

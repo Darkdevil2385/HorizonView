@@ -3,14 +3,20 @@
 	import { ha } from '$lib/ha/ha.svelte';
 	import { t } from '$lib/i18n';
 	import { addressOf, FOLDER, shrink, titleOf, uploaded } from '$lib/images';
+	import type { Crop as Part } from '$lib/crop';
 	import Icon from '$lib/ui/Icon.svelte';
+	import Portrait from '$lib/ui/Portrait.svelte';
+	import Crop from './Crop.svelte';
 
 	/** Bild hochladen, ein schon hochgeladenes wählen oder eine Adresse eingeben */
-	let { value, label, placeholder, onset }: { value?: string; label: string; placeholder?: string; onset: (value: string | undefined, typing?: boolean) => void } = $props();
+	let { value, label, placeholder, onset, round, other, crop, oncrop }: { value?: string; label: string; placeholder?: string; onset: (value: string | undefined, typing?: boolean) => void; /** Bild einer Person: im Kreis zeigen, der Ausschnitt lässt sich wählen */ round?: boolean; /** Ohne eigenes Bild ist dieses zu sehen */ other?: string; crop?: unknown; oncrop?: (crop: Part | undefined) => void } = $props();
 	let open = $state(false);
 	let busy = $state(false);
 	let broken = $state('');
 	let names = $state.raw<string[]>([]);
+	/** Schablone offen */
+	let cropping = $state(false);
+	const shown = $derived(value || (round ? other : undefined));
 	const own = $derived(Boolean(value?.startsWith(FOLDER)));
 	const load = async () => (names = await uploaded().catch(() => []));
 	const toggle = () => ((open = !open), open && void load());
@@ -21,6 +27,7 @@
 		try {
 			onset(addressOf((await server.saveImage(file.name, await shrink(file))).name));
 			broken = '';
+			cropping = Boolean(round);
 			if (open) await load();
 		} catch (e) {
 			app.say((e as Error).message, true);
@@ -41,7 +48,15 @@
 </script>
 
 <div class="picker">
-	{#if value}
+	{#if round && shown && cropping}
+		{#key shown}<Crop src={ha.url(shown)!} {crop} onset={(c) => oncrop?.(c)} onclose={() => (cropping = false)} />{/key}
+	{:else if round && shown && broken !== shown}
+		<div class="now">
+			<button type="button" class="face" aria-label={t('Ausschnitt wählen')} onclick={() => (cropping = true)}><Portrait src={ha.url(shown)!} {crop} onerror={() => (broken = shown)} /></button>
+			{#if value}<button type="button" class="round s" aria-label={t('Bild entfernen')} onclick={() => onset(undefined)}><Icon name="mdi:close" /></button>{/if}
+		</div>
+		<button type="button" class="btn" onclick={() => (cropping = true)}><Icon name="mdi:crop" size={18} />{t('Ausschnitt wählen')}</button>
+	{:else if value}
 		<div class="now">
 			{#if broken === value}<span class="empty"><Icon name="mdi:image-broken-variant" />{t('Bild nicht gefunden')}</span>{:else}<img src={ha.url(value)} alt={label} onerror={() => (broken = value!)} />{/if}
 			<button type="button" class="round s" aria-label={t('Bild entfernen')} onclick={() => onset(undefined)}><Icon name="mdi:close" /></button>
@@ -56,7 +71,7 @@
 			<div class="images">
 				{#each names as n (n)}
 					<div class={['image', { sel: value === addressOf(n) }]}>
-						<button type="button" title={titleOf(n)} aria-label={titleOf(n)} aria-pressed={value === addressOf(n)} onclick={() => onset(addressOf(n))}><img src={ha.url(addressOf(n))} alt="" loading="lazy" /></button>
+						<button type="button" title={titleOf(n)} aria-label={titleOf(n)} aria-pressed={value === addressOf(n)} onclick={() => (onset(addressOf(n)), (cropping = Boolean(round)))}><img src={ha.url(addressOf(n))} alt="" loading="lazy" /></button>
 						<button type="button" class="round s" aria-label={t('Löschen')} onclick={() => remove(n)}><Icon name="mdi:trash-can-outline" /></button>
 					</div>
 				{/each}
@@ -86,6 +101,14 @@
 		max-width: 100%;
 		max-height: 150px;
 		object-fit: contain;
+	}
+	.face {
+		position: relative;
+		width: 120px;
+		height: 120px;
+		margin: 10px;
+		border-radius: 50%;
+		background: linear-gradient(var(--box), var(--box)) var(--sheet);
 	}
 	.two {
 		display: grid;

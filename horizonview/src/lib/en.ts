@@ -4603,4 +4603,11 @@ export default {
 	"Weitere Fehler zeigen sich erst, wenn dieser behoben ist.": "Further errors only show up once this one is fixed.",
 	"Ersetzt den Text hier durch eine Datei von deinem Computer": "Replaces the text here with a file from your computer",
 	"Behebe zuerst die Fehler": "Fix the errors first",
+	"Ausschnitt wählen": "Choose the crop",
+	"Größe des Bildes": "Size of the picture",
+	"Farbe dahinter": "Color behind it",
+	"Leer: das Bild aus Home Assistant": "Empty: the picture from Home Assistant",
+	"Zieh das Bild an seine Stelle. Mit dem Regler, dem Mausrad oder zwei Fingern wird es größer oder kleiner.": "Drag the picture into place. The slider, the mouse wheel or two fingers make it larger or smaller.",
+	"Bildausschnitt: Pfeiltasten verschieben, Plus und Minus ändern die Größe": "Picture crop: arrow keys move it, plus and minus change the size",
+	"Bei Personen und Kindern legst du nach dem Hochladen in einer runden Schablone fest, welcher Teil des Bildes zu sehen ist.": "For people and children, a round template lets you choose which part of the picture is shown after uploading.",
 } as Record<string, string>;

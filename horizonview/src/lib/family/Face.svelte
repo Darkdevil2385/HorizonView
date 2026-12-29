@@ -1,12 +1,13 @@
 <script lang="ts">
 	/** Bild oder Anfangsbuchstabe eines Kindes, auf Wunsch mit einem Ring, der sich füllt */
+	import Portrait from '$lib/ui/Portrait.svelte';
 	import type { Kid } from './kids';
 	let { kid, part, size = 42 }: { kid: Kid; /** 0 bis 1 */ part?: number; size?: number } = $props();
 	let broken = $state<string>();
 </script>
 
 <span class={['face', { ring: part !== undefined }]} style:--size="{size}px" style:--kid={kid.color} style:--part={part === undefined ? undefined : `${part * 360}deg`}>
-	<span>{#if kid.picture && broken !== kid.picture}<img src={kid.picture} alt="" onerror={() => (broken = kid.picture)} />{:else}{kid.name.slice(0, 1).toUpperCase()}{/if}</span>
+	<span>{#if kid.picture && broken !== kid.picture}<Portrait src={kid.picture} crop={kid.crop} onerror={() => (broken = kid.picture)} />{:else}{kid.name.slice(0, 1).toUpperCase()}{/if}</span>
 </span>
 
 <style>
@@ -29,6 +30,7 @@
 		transition: --part 0.5s;
 	}
 	.face > span {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 100%;
@@ -42,10 +44,5 @@
 	}
 	.ring > span {
 		border: 2px solid var(--sheet);
-	}
-	img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
 	}
 </style>

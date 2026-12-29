@@ -47,6 +47,9 @@ const OWN = `const de = app.language === 'de'; const thing = (entity, x, y, show
 		things: [thing('light.stehlampe', 130, 130, 'name'), thing('sensor.aussentemperatur', 850, 120, 'all'), thing('camera.einfahrt', 740, 440, 'picture', 210), thing('climate.wohnzimmer', 420, 130, 'both')],
 		items: [{ id: 'a', kind: 'furniture', shape: 'sofa', x: 200, y: 480, w: 210, h: 95, a: 180 }, { id: 'b', kind: 'furniture', shape: 'table', x: 300, y: 290, w: 180, h: 90 }, { id: 'c', kind: 'furniture', shape: 'plant', x: 460, y: 500, w: 55, h: 55 }, { id: 'd', kind: 'text', text: de ? 'Wohnen' : 'Living', x: 270, y: 200, w: 0, h: 34, color: '#1c2330', bold: true }] }]`;
 
+/** Gezeichnetes Hochformat für die runde Schablone */
+const PERSON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1100"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#8fc7e8"/><stop offset="1" stop-color="#f3d9b1"/></linearGradient></defs><rect width="700" height="1100" fill="url(#a)"/><circle cx="590" cy="120" r="60" fill="#fff3c4"/><path d="M0 760q170-110 350-60t350-40v440H0z" fill="#7fae7a"/><path d="M130 1100q0-330 220-330t220 330z" fill="#2f6f73"/><path d="M300 640h100v150q-50 50-100 0z" fill="#e0ab84"/><path d="M190 470q-20-240 160-240t160 240q10 150-30 210H220q-40-60-30-210z" fill="#5a3a28"/><ellipse cx="350" cy="510" rx="118" ry="150" fill="#f0c19b"/><path d="M232 470q20-130 130-130t106 130q-90-20-130-80-30 70-106 80z" fill="#5a3a28"/><g fill="#33241c"><circle cx="304" cy="515" r="12"/><circle cx="396" cy="515" r="12"/></g><path d="M300 580q50 50 100 0" fill="none" stroke="#a4533d" stroke-width="10" stroke-linecap="round"/></svg>')}`;
+
 const SHOTS = {
 	start: { size: PC },
 	'start-light': { size: PC, light: true },
@@ -69,6 +72,7 @@ const SHOTS = {
 	'card-content': { size: PC, run: edit('weather', 'content') },
 	'card-look': { size: PC, run: edit('weather', 'look') },
 	'card-when': { size: PC, run: edit('weather', 'when') },
+	portrait: { size: [1440, 1100], run: `const p = app.dash.views.flatMap((v) => v.rows.flatMap((r) => r.columns.flatMap((k) => k.cards))).find((c) => c.type === 'presence'); p.config = { view: 'big', persons: p.config.persons.map((x, i) => (i ? x : { ...x, image: ${JSON.stringify(PERSON)}, crop: { x: 50, y: 45, zoom: 1.55 } })) }; ${edit('presence', 'content')}; await W(700); document.querySelector('aside .item button').click(); await W(300); document.querySelector('aside .picker > .btn').click(); await W(500); document.querySelector('.crop').scrollIntoView({ block: 'center' })`, clip: 'aside' },
 	'card-more': { size: PC, run: edit('weather', 'more') },
 	pages: { size: PC, run: `app.editing = true; ${open({ kind: 'views' })}` },
 	help: { size: PC, run: open({ kind: 'help' }), ...WINDOW },

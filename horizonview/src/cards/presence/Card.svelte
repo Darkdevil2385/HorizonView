@@ -6,6 +6,7 @@
 	import type { Config } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import Map from '$lib/ui/Map.svelte';
+	import Portrait from '$lib/ui/Portrait.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { atHome, batteryOf, distanceKm, travelMinutes } from './logic';
 
@@ -22,7 +23,7 @@
 				const minutes = home ? undefined : travelMinutes(ha.get(p.route), km, Number(config.speed) || 50);
 				const place = isGone(e) ? t('Unbekannt') : home ? t('Zuhause') : e!.state === 'not_home' ? t('Unterwegs') : e!.state;
 				const battery = show.includes('battery') ? ha.num(p.battery || batteryOf(e, ha.registry, (id) => ha.get(id))) : undefined;
-				return { battery, since: e && !isGone(e) ? relative(new Date(e.last_changed), app.now) : undefined, color: p.color as string | undefined, entity: p.entity as string, name: p.name || nameOf(e, p.entity), home, place, km, minutes, picture: ha.url(p.image || e?.attributes.entity_picture) };
+				return { battery, since: e && !isGone(e) ? relative(new Date(e.last_changed), app.now) : undefined, color: p.color as string | undefined, entity: p.entity as string, name: p.name || nameOf(e, p.entity), home, place, km, minutes, picture: ha.url(p.image || e?.attributes.entity_picture), crop: p.crop };
 			})
 	);
 	const broken = new SvelteSet<string>();
@@ -42,7 +43,7 @@
 		{#each people as p (p.entity)}
 			<button aria-label={config.view === 'small' ? `${p.name}, ${p.place}` : undefined} title={config.view === 'small' ? `${p.name}, ${p.place}` : undefined} onclick={() => app.details(p.entity)}>
 				<span class={['avatar', { home: p.home, away: config.dimAway && !p.home, ring: p.color }]} style:--ring={p.color}>
-					{#if p.picture && !broken.has(p.picture)}<img src={p.picture} alt="" onerror={() => broken.add(p.picture!)} />{:else}{p.name.slice(0, 1).toUpperCase()}{/if}
+					{#if p.picture && !broken.has(p.picture)}<Portrait src={p.picture} crop={p.crop} onerror={() => broken.add(p.picture!)} />{:else}{p.name.slice(0, 1).toUpperCase()}{/if}
 				</span>
 				<span class="who">
 					<b>{p.name}</b>
@@ -125,12 +126,6 @@
 		background: var(--box);
 		font-size: 19px;
 		font-weight: 700;
-	}
-	img {
-		width: 100%;
-		height: 100%;
-		border-radius: 50%;
-		object-fit: cover;
 	}
 	.avatar::after {
 		content: '';

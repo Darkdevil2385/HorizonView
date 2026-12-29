@@ -18,6 +18,10 @@ You add them while editing with **Add card**. Many have several views, which you
 
 ![House page](../images/en/page-house.webp)
 
+**People** with your own picture: after uploading, a round template is placed over it. Drag the picture into place, the slider, the mouse wheel or two fingers make it larger or smaller. **Choose the crop** opens it again later.
+
+![Round template for a person's picture](../images/en/portrait.webp)
+
 **Card stack** and **clocks**:
 
 ![Stacks page](../images/en/page-stacks.webp)

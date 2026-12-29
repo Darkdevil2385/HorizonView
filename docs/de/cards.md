@@ -38,6 +38,10 @@ Du fügst sie beim Bearbeiten mit **Karte hinzufügen** ein. Viele haben mehrere
 
 ![Seite Haus](../images/de/page-house.webp)
 
+**Personen** mit eigenem Bild: Nach dem Hochladen liegt eine runde Schablone darüber. Zieh das Bild an seine Stelle, mit dem Regler, dem Mausrad oder zwei Fingern wird es größer oder kleiner. **Ausschnitt wählen** öffnet sie später wieder.
+
+![Runde Schablone für das Bild einer Person](../images/de/portrait.webp)
+
 **Kartenstapel** und **Uhren**:
 
 ![Seite Stapel](../images/de/page-stacks.webp)

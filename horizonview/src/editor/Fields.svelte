@@ -43,6 +43,14 @@
 			else c[key] = value;
 		}, typing ? key : '');
 	}
+	/** Zu einem anderen Bild passt der alte Ausschnitt nicht mehr */
+	function setImage(f: Field & { type: 'image' }, value: string | undefined, typing = false) {
+		change((c) => {
+			if (f.crop && value !== c[f.key]) delete c[f.crop];
+			if (value) c[f.key] = value;
+			else delete c[f.key];
+		}, typing ? f.key : '');
+	}
 	const COLORS = ['#83ead1', '#6aa8ff', '#a58bff', '#e874b4', '#ef4754', '#f69929', '#ffcf61', '#5fdc9c', '#aeb4bf'];
 	function itemName(item: Config, f: Field & { type: 'list' }, i: number): string {
 		const own = f.say?.(item);
@@ -72,7 +80,7 @@
 			{:else if f.type === 'entities'}<EntityPicker many label={t(f.label)} value={config[f.key]} domains={f.domains} cls={f.class} onset={(v) => set(f.key, v)} />
 			{:else if f.type === 'text' && f.long}<textarea class="field" aria-label={t(f.label)} placeholder={f.placeholder && t(f.placeholder)} value={config[f.key] ?? ''} oninput={(e) => set(f.key, e.currentTarget.value, true)}></textarea>
 			{:else if f.type === 'text'}<input class="field" aria-label={t(f.label)} placeholder={f.placeholder && t(f.placeholder)} value={config[f.key] ?? ''} oninput={(e) => set(f.key, e.currentTarget.value, true)} />
-			{:else if f.type === 'image'}<ImageInput label={t(f.label)} placeholder={f.placeholder} value={config[f.key]} onset={(v, typing) => set(f.key, v, typing)} />
+			{:else if f.type === 'image'}<ImageInput label={t(f.label)} placeholder={f.placeholder} value={config[f.key]} onset={(v, typing) => setImage(f, v, typing)} round={Boolean(f.crop)} other={f.from?.(config)} crop={f.crop && config[f.crop]} oncrop={(c) => set(f.crop!, c)} />
 			{:else if f.type === 'number'}
 				<div class="flex"><button type="button" class="round s" aria-label={t('Weniger')} onclick={() => step(f, -1)}><Icon name="mdi:minus" /></button><input class="field num" type="number" aria-label={t(f.label)} min={f.min} max={f.max} step={f.step ?? 1} value={config[f.key] ?? f.start ?? ''} onchange={(e) => set(f.key, e.currentTarget.value === '' ? undefined : Math.min(f.max, Math.max(f.min, Number(e.currentTarget.value))))} /><button type="button" class="round s" aria-label={t('Mehr')} onclick={() => step(f, 1)}><Icon name="mdi:plus" /></button>{#if f.unit}<small>{t(f.unit)}</small>{/if}</div>
 			{:else if f.type === 'select'}

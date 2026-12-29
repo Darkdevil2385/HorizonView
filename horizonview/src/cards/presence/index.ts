@@ -1,4 +1,5 @@
 import type { CardDef } from '../types';
+import { ha } from '$lib/ha/ha.svelte';
 import { find } from '../find';
 import Card from './Card.svelte';
 
@@ -23,7 +24,7 @@ export default {
 			fields: [
 				{ key: 'entity', label: 'Person oder Handy', type: 'entity', domains: ['person', 'device_tracker'] },
 				{ key: 'name', label: 'Name', type: 'text' },
-				{ key: 'image', label: 'Bild', type: 'image', placeholder: '/local/bild.png', advanced: true },
+				{ key: 'image', label: 'Bild', hint: 'Leer: das Bild aus Home Assistant', type: 'image', crop: 'crop', from: (c) => ha.get(c.entity)?.attributes.entity_picture, placeholder: '/local/bild.png' },
 				{ key: 'color', label: 'Farbiger Ring', type: 'color' },
 				{ key: 'battery', label: 'Akku vom Handy', hint: 'Leer: wird am Handy der Person gesucht', type: 'entity', domains: ['sensor'], class: 'battery', advanced: true },
 				{ key: 'route', label: 'Sensor für die Fahrzeit', hint: 'z. B. Waze oder HERE. Ohne Sensor wird geschätzt.', type: 'entity', domains: ['sensor'], advanced: true }

@@ -19,8 +19,8 @@ export type Field = FieldBase &
 	(
 		| { type: 'entity' | 'entities'; domains?: string[]; class?: string }
 		| { type: 'text'; placeholder?: string; long?: boolean }
-		/** hochladen, auswählen oder Adresse */
-		| { type: 'image'; placeholder?: string }
+		/** hochladen, auswählen oder Adresse. `crop`: rundes Bild, unter diesem Namen steht der Ausschnitt. `from`: welches Bild ohne eigenes zu sehen ist. */
+		| { type: 'image'; placeholder?: string; crop?: string; from?: (config: Config) => string | undefined }
 		| { type: 'number'; min: number; max: number; /** Was ohne Angabe gilt */ start?: number; step?: number; unit?: string }
 		| { type: 'select'; options: [value: string, label: string][] }
 		| { type: 'toggle'; on?: boolean }
