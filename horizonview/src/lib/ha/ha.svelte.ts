@@ -12,6 +12,7 @@ import {
 import { SvelteMap } from 'svelte/reactivity';
 import { t } from '$lib/i18n';
 import type { Boot } from '$lib/types';
+import { asText } from './format';
 
 export interface Backend {
 	send<T = any>(message: Record<string, unknown>): Promise<T>;
@@ -353,19 +354,20 @@ class HomeAssistant {
 
 	private async loadRegistry() {
 		try {
-			const [areas, entities, devices] = await Promise.all([
+			const [areas, entities, found] = await Promise.all([
 				this.send<Area[]>({ type: 'config/area_registry/list' }),
 				this.send<EntityEntry[]>({ type: 'config/entity_registry/list' }),
 				this.send<DeviceEntry[]>({ type: 'config/device_registry/list' }),
 				this.loadEnergy()
 			]);
+			const devices = found.map((d) => asText(d, ['name', 'name_by_user', 'manufacturer', 'model']));
 			const rooms = new Map(devices.map((d) => [d.id, d.area_id]));
 			this.areas = areas;
 			this.devices = new Map(devices.map((d) => [d.id, d]));
 			this.registry = new Map(
 				entities.map((e) => [
 					e.entity_id,
-					{ ...e, area_id: e.area_id ?? rooms.get(e.device_id ?? '') ?? null }
+					{ ...asText(e, ['unique_id', 'translation_key', 'original_name']), area_id: e.area_id ?? rooms.get(e.device_id ?? '') ?? null }
 				])
 			);
 		} catch (error) {

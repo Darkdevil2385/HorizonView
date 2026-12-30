@@ -96,7 +96,9 @@ interface Player {
 export function companion<T extends Player>(tv: T | undefined, name: string | undefined, all: () => (T | undefined)[]): T | undefined {
 	if (!tv || isOff(tv.state) || titleOf(tv.attributes) || !SERVER_APPS.test(String(tv.attributes?.app_id ?? ''))) return undefined;
 	const names = [name, tv.attributes?.friendly_name].map((x) => String(x ?? '').toLowerCase()).filter(Boolean);
-	return all().find((p) => p && p !== tv && p.attributes?.client && ['playing', 'paused', 'buffering'].includes(p.state ?? '') && titleOf(p.attributes) && names.includes(String(p.attributes?.device_name ?? '').toLowerCase()));
+	const found = all().filter((p) => p && p !== tv && p.attributes?.client && ['playing', 'paused', 'buffering'].includes(p.state ?? '') && titleOf(p.attributes) && names.includes(String(p.attributes?.device_name ?? '').toLowerCase()));
+	// Melden zwei Integrationen dasselbe Gerät, weiß die von Skyfin mehr: Radio, Spotify und Podcasts kennt nur sie
+	return found.find((p) => 'profile' in p!.attributes! && 'kind' in p!.attributes!) ?? found[0];
 }
 
 /** Verstärker, von dem „aus“ abhängt. Ohne Angabe der, zu dem der Lautstärkeregler gehört. */

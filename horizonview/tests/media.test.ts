@@ -31,6 +31,14 @@ it('zeigt, was in Skyfin läuft, auch in der Pause', () => {
 	expect(companion({ ...tv, attributes: { ...tv.attributes, app_id: 'com.netflix.ninja' } }, '', () => [film])).toBeUndefined();
 	expect(companion({ ...tv, state: 'off' }, '', () => [film])).toBeUndefined();
 });
+it('nimmt den Player von Skyfin, wenn zwei dasselbe Gerät melden', () => {
+	const tv: Source = { entity: 'tv', state: 'on', attributes: { friendly_name: 'Android TV', app_id: 'io.github.darkdevil2385.skyfin.tv' } };
+	const old: Source = { entity: 'alt', state: 'playing', attributes: { client: 'Skyfin', device_name: 'Android TV', media_title: 'Alien', user_name: 'x' } };
+	const own: Source = { entity: 'skyfin', state: 'playing', attributes: { client: 'Skyfin', device_name: 'Android TV', media_title: 'Alien', kind: 'movie', profile: 'x' } };
+	expect(companion(tv, '', () => [tv, old, own])).toBe(own);
+	expect(companion(tv, '', () => [tv, old])).toBe(old);
+	expect(companion(tv, '', () => [tv, old, { ...own, state: 'idle', attributes: { client: 'Skyfin', device_name: 'Android TV', kind: null, profile: 'x' } }])).toBe(old);
+});
 it('zeigt Lied, Sender und Podcast ohne Doppeltes', () => {
 	const texts = (a: object) => [titleOf(a), lineOf(a)];
 	expect(texts({ media_title: 'Nena - 99 Luftballons', media_artist: 'Nena', media_album_name: 'Radio Nord' })).toEqual(['99 Luftballons', 'Nena · Radio Nord']);

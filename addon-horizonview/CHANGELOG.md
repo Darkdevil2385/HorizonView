@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.13
+
+### Deutsch
+
+**Neu und geändert**
+
+- **Skyfin-Integration in der Medienkarte**: Melden zwei Integrationen denselben Fernseher, nimmt die Karte jetzt den Player von Skyfin. Er kennt auch Radio, Spotify und Podcasts und liefert den Schriftzug zum Film, falls sonst keiner gefunden wird.
+
+**Behoben**
+
+- **„Karte hinzufügen“ öffnete sich nicht**: Bei manchen Integrationen ist die Kennung eines Geräts eine Zahl statt Text. Dann blieb das Fenster zu und es erschien **e.normalize is not a function**. Solche Kennungen werden jetzt richtig gelesen. Kommt eine einzelne Karte mit einem Gerät nicht zurecht, bleiben alle anderen trotzdem wählbar.
+
+### English
+
+**New and changed**
+
+- **Skyfin integration in the media card**: If two integrations report the same TV, the card now uses the Skyfin player. It also knows radio, Spotify and podcasts and provides the title lettering of a film if none is found elsewhere.
+
+**Fixed**
+
+- **"Add card" did not open**: Some integrations use a number instead of text as the ID of a device. The window then stayed closed and **e.normalize is not a function** appeared. Such IDs are now read correctly. If a single card cannot cope with a device, all other cards can still be chosen.
+
 ## 1.0.12
 
 ### Deutsch

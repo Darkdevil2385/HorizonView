@@ -66,6 +66,8 @@ export function watchPlayer(config: () => Config) {
 		void findArtwork(q).then((found) => !stopped && (film = found));
 		return () => (stopped = true);
 	});
+	/** Schriftzug zum Film: der gefundene, sonst der von Skyfin */
+	const lettering = $derived(film.logo ?? (title && !music && c.art !== false ? ha.url(a.logo_url) : undefined));
 	const wide = $derived(title && !music && c.art !== false ? (ha.url(a.backdrop_url) ?? film.picture) : undefined);
 	const cover = $derived(title && !wide && c.art !== false ? ha.url(a.entity_picture_local ?? a.entity_picture ?? a.media_image_url ?? a.image_url) : undefined);
 	const art = $derived(wide ?? cover);
@@ -193,7 +195,7 @@ export function watchPlayer(config: () => Config) {
 		get off() { return off; },
 		get program() { return program; },
 		get title() { return title; },
-		get line() { return title ? lineOf(a, Boolean(film.logo && a.media_series_title)) : ''; },
+		get line() { return title ? lineOf(a, Boolean(lettering && a.media_series_title)) : ''; },
 		get device() {
 			const place = deviceOf(a, now?.name ?? '', title);
 			return place.toLowerCase() === program?.name.toLowerCase() ? '' : place;
@@ -201,7 +203,7 @@ export function watchPlayer(config: () => Config) {
 		/** Von hier kommt „läuft“ und „Pause“, wenn es das Gerät selbst nicht weiß */
 		get source() { return twin === player ? undefined : twin; },
 		get facts() { return factsOf(a, film.info, (n) => number(n, 1)); },
-		get film() { return film; },
+		get film() { return { ...film, logo: lettering }; },
 		get wide() { return wide; },
 		get cover() { return cover; },
 		get art() { return art; },

@@ -32,7 +32,7 @@ export interface Role {
 }
 export type Roles = Record<string, Role>;
 
-export const plainKey = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('ß', 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+export const plainKey = (s: string) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('ß', 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 /** Alle Bezeichnungen einer Entität, die verlässlichste zuerst */
 export function namesOf(id: string, home: Home): string[] {
 	const e = home.entry(id);

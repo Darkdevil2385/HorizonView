@@ -54,11 +54,20 @@ const some = (ids: string[], key: string, more: Config = {}) => (ids.length ? { 
 const HEAVY = ['web', 'lovelace', 'custom', 'map', 'picture', 'particles', 'radar'];
 const FREE = [...Object.keys(EXAMPLES), 'web', 'lovelace', 'custom', 'picture', 'particles', 'hints', 'now', 'radar', 'maintenance', 'notes'];
 
+/** Kommt eine Karte mit einem Gerät nicht zurecht, darf das nicht die ganze Auswahl aufhalten */
+function safely<T>(def: CardDef, work: () => T): T | undefined {
+	try {
+		return work();
+	} catch (error) {
+		console.warn(`Kein Vorschlag für die Karte ${def.type}`, error);
+	}
+}
+
 export function offer(def: CardDef): Offer {
-	const config = def.create?.() ?? {};
+	const config = safely(def, () => def.create?.()) ?? {};
 	const fit: Fit = FREE.includes(def.type) ? 'free' : knows(config) ? 'ready' : 'missing';
 	if (fit === 'missing' || HEAVY.includes(def.type)) return { def, config, fit };
-	const example = EXAMPLES[def.type]?.();
+	const example = safely(def, () => EXAMPLES[def.type]?.());
 	return example ? { def, config, fit, preview: example, example: true } : { def, config, fit, preview: fit === 'ready' ? config : undefined };
 }
 
@@ -66,7 +75,7 @@ export function offer(def: CardDef): Offer {
 export const offersFor = (id: string, defs: CardDef[]): Offer[] =>
 	defs
 		.flatMap((def): Offer[] => {
-			const config = def.suggest?.(id, domainOf(id), ha.get(id)?.attributes ?? {});
+			const config = safely(def, () => def.suggest?.(id, domainOf(id), ha.get(id)?.attributes ?? {}));
 			return config ? [{ def, config, fit: 'ready', preview: HEAVY.includes(def.type) ? undefined : config }] : [];
 		})
 		.sort((a, b) => Number(a.def.type === 'device') - Number(b.def.type === 'device'));

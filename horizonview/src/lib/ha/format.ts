@@ -61,6 +61,12 @@ export function stateText(e: HassEntity | undefined): string {
 	return known ? t(known) : (fromHome.state?.(e) ?? e.state.replaceAll('_', ' '));
 }
 
+/** Manche Integrationen melden Kennungen oder Namen als Zahl oder Liste. Hier wird Text daraus, damit sich jede Karte darauf verlassen kann. */
+export function asText<T extends object>(entry: T, keys: (keyof T)[]): T {
+	const odd = keys.filter((key) => entry[key] != null && typeof entry[key] !== 'string');
+	return odd.length ? { ...entry, ...Object.fromEntries(odd.map((key) => [key, String(entry[key])])) } : entry;
+}
+
 export const nameOf = (e: HassEntity | undefined, id = '') =>
 	String(e?.attributes.friendly_name ?? (id.split('.')[1] ?? id).replaceAll('_', ' '));
 
