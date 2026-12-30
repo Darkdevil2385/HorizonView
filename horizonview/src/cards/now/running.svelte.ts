@@ -16,7 +16,7 @@ export function runningFor(config: Config): Running[] {
 	if (last?.all === all && last.key === key) return last.list;
 	const cards = app.dash?.views.flatMap(allCards) ?? [];
 	const names = new Map(cards.filter((c) => c.config.name).flatMap((c) => [c.config.entity, c.config.state].filter((id): id is string => typeof id === 'string' && id !== '').map((id) => [id, String(c.config.name)] as [string, string])));
-	const list = findRunning({ all, entry: (id) => ha.registry.get(id), now: Date.now(), cars: cards.filter((c) => c.type === 'vehicle').map((c) => c.config), names, timers: shared.timers.map((x) => ({ id: x.id, name: x.name, icon: x.icon, total: x.total, paused: x.end === undefined, left: leftOf(x, app.now.getTime()) })) }, config);
+	const list = findRunning({ all, entry: (id) => ha.registry.get(id), now: Date.now(), cars: cards.filter((c) => c.type === 'vehicle').map((c) => c.config), names, timers: shared.timers.filter((x) => !((config.hide ?? []) as string[]).includes(x.id.split('|')[0])).map((x) => ({ id: x.id, name: x.name, icon: x.icon, total: x.total, paused: x.end === undefined, left: leftOf(x, app.now.getTime()) })) }, config);
 	known.set(config, { all, key, list });
 	return list;
 }

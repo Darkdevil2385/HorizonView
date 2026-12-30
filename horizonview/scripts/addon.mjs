@@ -6,6 +6,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
+import { build } from 'vite';
 import { packKiosk } from './kiosk.mjs';
 import { dropLists, licenses } from './licenses.mjs';
 import { adopt } from './languages.mjs';
@@ -18,12 +19,16 @@ const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 for (const need of ['build/server.mjs', 'build/web/index.html'])
 	if (!existsSync(join(root, need))) throw new Error(`${need} fehlt, erst „npm run build“ ausführen`);
 
+/** Eigene Katze: dafür ein zweiter Bau, im Paket für andere bleibt keine Spur davon */
+const ownCat = existsSync(join(own, 'cat/index.ts'));
+if (ownCat) await build({ root, mode: 'own', logLevel: 'error', build: { outDir: 'build/web-own' } });
+
 /** `full`: mit eigenen Schlüsseln und Bildern */
 function pack(addon, full) {
 	const app = join(addon, 'app');
 	rmSync(app, { recursive: true, force: true });
 	mkdirSync(app, { recursive: true });
-	cpSync(join(root, 'build/web'), join(app, 'web'), { recursive: true });
+	cpSync(join(root, full && ownCat ? 'build/web-own' : 'build/web'), join(app, 'web'), { recursive: true });
 	dropLists(join(app, 'web'));
 	const { count, text } = licenses(root, join(root, 'build'));
 	writeFileSync(join(app, 'web/licenses.txt'), `${readFileSync(join(root, 'public/licenses.txt'), 'utf8').trim()}\n\n${text}`);

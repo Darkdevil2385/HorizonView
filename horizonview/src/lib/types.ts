@@ -1,5 +1,6 @@
 import type { LanguageInfo } from './languages';
 import type { AnnounceConfig } from './announce/announce';
+import type { AssistConfig } from './assist/assist';
 import type { Fx } from './particles/types';
 import type { Design, Wall } from './design';
 import type { HintConfig } from './hints/find.ts';
@@ -217,6 +218,8 @@ export interface Head {
 	volume?: number;
 	ring?: number;
 	notify?: string;
+	/** Gesprochene Timer, fehlt: zeigen */
+	voice?: boolean;
 	/** Diese Geräte zählen nicht als offen oder an */
 	hide?: string[];
 }
@@ -235,6 +238,8 @@ export interface Dashboard {
 	quick?: Quick;
 	/** Was in der Kopfzeile steht */
 	header?: Head;
+	/** Sprachassistent mit fliegender Gestalt */
+	assist?: AssistConfig;
 	/** Name in der Begrüßung, leer = angemeldeter Benutzer */
 	greeting?: string;
 	weather?: string;

@@ -2,6 +2,7 @@
 	import { roomEntities } from '$cards/room/logic';
 	import { announce } from '$lib/announce/announce.svelte';
 	import { app } from '$lib/app.svelte';
+	import { assist } from '$lib/assist/assist.svelte';
 	import Switchable from '$lib/entity/Switchable.svelte';
 	import { nameOf } from '$lib/ha/format';
 	import { ha } from '$lib/ha/ha.svelte';
@@ -36,6 +37,7 @@
 			[
 				[t('Schnellsteuerung'), 'mdi:lightning-bolt', 'schnell steuern quick', () => (app.panel = { kind: 'quick' })],
 				[t('Meldungen'), 'mdi:bell-outline', 'hinweise benachrichtigung notifications', () => (app.panel = { kind: 'notices' })],
+				...(assist.on ? [[assist.name, 'mdi:creation-outline', 'assistent sprachassistent reden sprechen fragen chat assist', () => ((app.panel = undefined), assist.show())]] : []),
 				...(announce.on ? [[t('Durchsage'), 'mdi:bullhorn-outline', 'durchsagen rufen sprechen intercom announcement', () => (app.panel = { kind: 'announce' })]] : []),
 				[t('Timer'), 'mdi:timer-outline', 'schnelltimer küchentimer eieruhr wecker countdown', () => (app.panel = { kind: 'timer' })],
 				[t('Hilfe'), 'mdi:help-circle-outline', 'anleitung help', () => (app.panel = { kind: 'help', from: { kind: 'search' } })],
@@ -43,6 +45,7 @@
 					? [
 							[t('Einstellungen'), 'mdi:cog-outline', 'optionen settings aussehen design', () => guard.edit({ kind: 'settings' })],
 							[t('Szenen und Abläufe'), 'mdi:movie-open-outline', 'szene automation routine scenes', () => (app.panel = { kind: 'flows', from: { kind: 'search' } })],
+							[t('Protokoll'), 'mdi:text-box-search-outline', 'log fehler warnung system_log errors', () => (app.panel = { kind: 'log', from: { kind: 'search' } })],
 							[t('Dashboard bearbeiten'), 'mdi:pencil-outline', 'ändern karten edit', () => guard.edit()]
 						]
 					: [])

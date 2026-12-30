@@ -22,7 +22,7 @@ async function everything() {
 	const demo = new DemoBackend(() => {});
 	const asked = await Promise.all(['config/area_registry/list', 'config/auth/list', 'config/device_registry/list'].map((type) => demo.send({ type })));
 	const events = await demo.send({ type: 'call_service', service: 'get_events', target: { entity_id: ['calendar.familie', 'calendar.arbeit', 'calendar.abfall'] } });
-	const all = texts([(demo as any).states, (demo as any).items, asked, events, demoShared(Date.now()), demoFamily(new Date()), demoDashboard()]);
+	const all = texts([(demo as any).states, (demo as any).items, (demo as any).spoken, asked, events, demoShared(Date.now()), demoFamily(new Date()), demoDashboard()]);
 	vi.useRealTimers();
 	return all;
 }

@@ -43,7 +43,7 @@ function mean(values: Float32Array, weight: Float32Array | undefined, w: number,
  * Zeichnung eines Fotos: Helligkeit und Kanten, gemessen an der Umgebung statt am ganzen Bild.
  * So bekommt auch schwarzes Fell oder ein dunkler Pulli Struktur, ohne dass helle Stellen ausbrennen.
  */
-function relief(light: Float32Array, inside: Float32Array, w: number, h: number) {
+export function relief(light: Float32Array, inside: Float32Array, w: number, h: number) {
 	const n = w * h;
 	// Das Auge unterscheidet dunkle Töne feiner als die Zahlen im Bild
 	const soft = mean(light.map(Math.sqrt), inside, w, h, 1);

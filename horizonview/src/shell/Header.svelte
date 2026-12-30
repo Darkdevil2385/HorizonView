@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { announce } from '$lib/announce/announce.svelte';
 	import { app } from '$lib/app.svelte';
+	import { assist } from '$lib/assist/assist.svelte';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { clock } from '$lib/ha/format';
 	import { guard } from '$lib/guard/guard.svelte';
@@ -36,6 +37,7 @@
 		{#if config.timer !== false}<TimerButton {act} />{/if}
 		{#if wants('search')}<button class="round" aria-label={t('Suche')} title={t('Suche')} onclick={() => (app.panel = { kind: 'search' })}><Icon name="mdi:magnify" /></button>{/if}
 		{#if wants('quick')}<button class="round" aria-label={t('Schnellsteuerung')} title={t('Schnellsteuerung')} onclick={() => (app.panel = { kind: 'quick' })}><Icon name="mdi:lightning-bolt-outline" /></button>{/if}
+		{#if wants('assist') && assist.on}<button class="round" aria-label={assist.name} title={assist.name} onclick={() => assist.toggle()}><Icon name="mdi:creation-outline" /></button>{/if}
 		{#if wants('announce') && announce.on}<button class="round" aria-label={t('Durchsage')} title={t('Durchsage')} onclick={() => (app.panel = { kind: 'announce' })}><Icon name="mdi:bullhorn-outline" /></button>{/if}
 		{#if hints.count && app.dash?.hints?.bell !== false}<button class={['round bell', { calm: !hints.list.some((h) => h.level !== 'info') && !ha.notices.length }]} aria-label={t('{n} Meldungen', { n: hints.count })} title={t('Meldungen')} onclick={() => (app.panel = { kind: 'notices' })}><Icon name="mdi:bell-outline" /><i>{hints.count}</i></button>{/if}
 		{#if config.theme !== false}<button class="round" aria-label={theme.light ? t('Dunkel') : t('Hell')} title={theme.light ? t('Dunkel') : t('Hell')} onclick={() => theme.set(theme.light ? 'dark' : 'light')}><Icon name={theme.light ? 'mdi:weather-night' : 'mdi:white-balance-sunny'} /></button>{/if}

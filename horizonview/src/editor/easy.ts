@@ -63,6 +63,7 @@ export const EASY_PANEL = ['home', 'homeView', 'dim', 'popups'];
 export const EASY_SAVER = ['saver', 'saverTry', 'light', 'fx', 'photos', 'saverShow'];
 export const EASY_GUARD = ['on', 'ask', 'code', 'pin', 'lock', 'lockButton', 'dashboards'];
 export const EASY_ANNOUNCE = ['on', 'sound', 'voice', 'phrases'];
+export const EASY_ASSIST = ['on', 'pipeline', 'form', 'image', 'fly', 'palette', 'ear', 'phrases'];
 export const EASY_CARDS = ['kind', 'color', 'alpha'];
 
 /** `undefined`: alles zeigen wie gewohnt */

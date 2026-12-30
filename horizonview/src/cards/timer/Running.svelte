@@ -5,8 +5,10 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { ownRow } from './rows';
 	import { extend, flip, stop } from './timers.svelte';
+	import type { Config } from '$lib/types';
 	/** Laufende Timer mit Anhalten, Verlängern und Beenden */
-	const rows = $derived(shared.timers.map((x) => ownRow(x, shared.now)));
+	let { config }: { config: Config } = $props();
+	const rows = $derived(shared.seen(config).map((x) => ownRow(x, shared.now)));
 </script>
 
 {#if rows.length}

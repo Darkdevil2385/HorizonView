@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { Config } from '../src/config.js';
-import { candidates, cleanScreen, Crashes, isText, judge, memoryAdvice, memoryLimit, plain, returnTo, waitFor } from '../src/rules.js';
+import { candidates, cleanScreen, Crashes, isText, judge, mayListen, memoryAdvice, memoryLimit, ownOrigins, plain, returnTo, waitFor } from '../src/rules.js';
 
 const HOME = 'http://10.0.0.2:8099/';
 test('Adresse ohne Port: übliche Ports nacheinander', () => {
@@ -23,6 +23,16 @@ test('Wohin das Fenster darf', () => {
 	assert.equal(judge(`https://ha.example/auth/authorize?client_id=${encodeURIComponent('http://boese.example/')}`, HOME), 'extern');
 	assert.equal(judge('https://example.org/', HOME), 'extern');
 	for (const bad of ['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,x', '']) assert.equal(judge(bad, HOME), 'no');
+});
+test('Mikrofon nur für das eigene Dashboard und nur Ton', () => {
+	assert.deepEqual(ownOrigins(HOME), ['http://10.0.0.2:8099', 'http://10.0.0.2:8123']);
+	assert.deepEqual(ownOrigins('http://ha.local:8123/'), ['http://ha.local:8123', 'http://ha.local:8099']);
+	for (const x of ['https://haus.example/', '', undefined]) assert.deepEqual(ownOrigins(x), []);
+	assert.equal(mayListen('http://10.0.0.2:8099/wall', HOME, ['audio']), true);
+	assert.equal(mayListen('http://10.0.0.2:8123', HOME, ['audio']), true);
+	for (const kinds of [['video'], ['audio', 'video'], ['unknown'], [], undefined]) assert.equal(mayListen(HOME, HOME, kinds), false);
+	for (const page of ['https://example.org/', 'http://10.0.0.3:8099/', '', undefined]) assert.equal(mayListen(page, HOME, ['audio']), false);
+	assert.equal(mayListen(HOME, '', ['audio']), false);
 });
 test('Wiederherstellen ohne Reste der Anmeldung', () => {
 	assert.equal(returnTo(`${HOME}wall?dashboard=2`, HOME), `${HOME}wall?dashboard=2`);

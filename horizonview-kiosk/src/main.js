@@ -7,7 +7,7 @@ import { Config } from './config.js';
 import { Device, pretend } from './device.js';
 import { Link } from './link.js';
 import { approve, install } from './update.js';
-import { candidates, cleanScreen, Crashes, isText, judge, KEYS, memoryAdvice, memoryLimit, plain, returnTo, screenNow, waitFor } from './rules.js';
+import { candidates, cleanScreen, Crashes, isText, judge, KEYS, mayListen, memoryAdvice, memoryLimit, ownOrigins, plain, returnTo, screenNow, waitFor } from './rules.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRELOAD = join(HERE, 'preload.cjs');
@@ -28,6 +28,9 @@ app.commandLine.appendSwitch('disable-pinch');
 app.commandLine.appendSwitch('disable-features', [app.commandLine.getSwitchValue('disable-features'), 'IntensiveWakeUpThrottling'].filter(Boolean).join(','));
 // Mit automatischer Anmeldung bleibt der Schlüsselbund zu, sonst stünde beim Start eine Passwortfrage da
 app.commandLine.appendSwitch('password-store', 'basic');
+// Der Assistent im Dashboard hört nur auf Knopfdruck zu. Über http gäbe Chromium das Mikrofon sonst nie frei.
+const own = ownOrigins(config.data.url);
+if (own.length) app.commandLine.appendSwitch('unsafely-treat-insecure-origin-as-secure', own.join(','));
 Menu.setApplicationMenu(null);
 
 const LOG = join(app.getPath('userData'), 'log.txt');
@@ -708,10 +711,10 @@ else {
 	void app.whenReady().then(() => {
 		log(`HorizonView Kiosk ${app.getVersion()}, Electron ${process.versions.electron}, ${process.platform}`);
 		certificates(session.defaultSession);
-		// Kamera, Mikrofon und Standort bleiben zu
+		// Kamera und Standort bleiben zu, das Mikrofon bekommt nur das eigene Dashboard
 		const allowed = new Set(['fullscreen', 'screen-wake-lock', 'clipboard-sanitized-write']);
-		session.defaultSession.setPermissionRequestHandler((_page, what, done) => done(allowed.has(what)));
-		session.defaultSession.setPermissionCheckHandler((_page, what) => allowed.has(what));
+		session.defaultSession.setPermissionRequestHandler((_page, what, done, more) => done(what === 'media' ? mayListen(more.requestingUrl, config.data.url, more.mediaTypes) : allowed.has(what)));
+		session.defaultSession.setPermissionCheckHandler((_page, what, origin, more) => (what === 'media' ? mayListen(origin, config.data.url, [more.mediaType]) : allowed.has(what)));
 		// Am Wandgerät kann niemand mit einer Datei etwas anfangen
 		session.defaultSession.on('will-download', (e) => e.preventDefault());
 		createWindow();

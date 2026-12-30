@@ -7,6 +7,7 @@ import type { Dashboard } from '$lib/types';
 import { buildFlow, buildScene } from '$lib/flows';
 import type { Family } from '$lib/family/family';
 import type { Shared } from '$lib/shared/shared';
+import type { SpokenItem } from '$lib/shared/spoken';
 import { buildAutomation, isoDate, type Timer } from '$lib/timers';
 import { demoWords } from './demoEn';
 import { startOfDay } from './format';
@@ -180,6 +181,7 @@ const LIST: HassEntity[] = [
 	E('switch.waschmaschine_kindersicherung', 'off', 'Waschmaschine Kindersicherung'),
 	E('counter.kaffee', 3, 'Kaffee heute'),
 	E('timer.eier', 'idle', 'Eieruhr', { duration: '0:07:00' }),
+	E('timer_list.sprachgeraet', 1, 'Sprachgerät'),
 	E('scene.guten_morgen', 'unknown', 'Guten Morgen'),
 	E('scene.gute_nacht', 'unknown', 'Gute Nacht'),
 	E('scene.entspannen', 'unknown', 'Entspannen'),
@@ -369,6 +371,16 @@ function history(id: string, text: string, start: number, end: number) {
 	});
 }
 
+/** Adresse aus dem Bereich, der nur für Beispiele da ist */
+const INTRUDER = '7.113.0.203.bc.googleusercontent.com (203.0.113.7)';
+const ago = (minutes: number) => Date.now() / 1000 - minutes * 60;
+const LOG = [
+	{ name: 'homeassistant.components.websocket_api.http.connection', message: ['Client unable to keep up with pending messages. Reached 4096 pending messages.'], level: 'ERROR', source: ['components/websocket_api/http.py', 331], timestamp: ago(12), first_occurred: ago(12), exception: '', count: 1 },
+	{ name: 'caldav', message: ['Ical data was modified to avoid compatibility issues'], level: 'WARNING', source: ['components/caldav/coordinator.py', 98], timestamp: ago(31), first_occurred: ago(400), exception: '', count: 6 },
+	{ name: 'homeassistant.components.http.ban', message: [`Login attempt or request with invalid authentication from ${INTRUDER}. Requested URL: '/api/config'. (Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0)`], level: 'WARNING', source: ['components/http/ban.py', 146], timestamp: ago(52), first_occurred: ago(52), exception: '', count: 1 },
+	{ name: 'homeassistant.components.met.coordinator', message: ['Error fetching met data: Timeout'], level: 'ERROR', source: ['helpers/update_coordinator.py', 412], timestamp: ago(140), first_occurred: ago(900), exception: 'Traceback (most recent call last):\n  File "coordinator.py", line 388, in _async_refresh\nTimeoutError', count: 3 }
+];
+
 export class DemoBackend implements Backend {
 	private states: HassEntities;
 	private publish: (states: HassEntities) => void;
@@ -402,6 +414,7 @@ export class DemoBackend implements Backend {
 		const ids: string[] = [data.entity_id ?? []].flat();
 		const show = (entities: Record<string, any> = {}) => Object.entries(entities).forEach(([id, { state, ...attributes }]) => this.set(id, { state, attributes: attributes.hs_color ? { ...attributes, color_mode: 'hs' } : attributes }));
 		if (name === 'apply') show(data.entities);
+		if (domain === 'persistent_notification' && name === 'dismiss') for (const tell of this.noticeListeners) tell({ type: 'removed', notifications: { [data.notification_id]: {} } });
 		if (domain === 'scene') for (const id of ids) show(this.saved.get(String(this.states[id]?.attributes.id))?.entities);
 		if (domain === 'adguard' && data.url) for (const e of Object.values(this.states)) if (e.attributes.url === data.url) this.set(e.entity_id, { state: name === 'enable_url' ? 'on' : 'off' });
 		if (name === 'set_blocked_services') this.set('sensor.adguard_pro_gesperrt', { state: String(data.ids.length), attributes: { blocked_ids: data.ids } });
@@ -419,6 +432,7 @@ export class DemoBackend implements Backend {
 				if (name === 'alarm_disarm' && data.code !== '1234') throw new Error(demoWords('Falscher Code (in der Vorschau: 1234)'));
 				this.set(id, { state: name === 'alarm_disarm' ? 'disarmed' : name.replace('alarm_arm', 'armed') });
 			} else if (domain === 'todo') this.todo(name, data);
+			else if (domain === 'timer_list') this.speak(name, data);
 			else if (name === 'toggle' || name === 'turn_on' || name === 'turn_off') {
 				if (kind === 'cover') this.set(id, old.state === 'open' ? { state: 'closed', attributes: { current_position: 0 } } : { state: 'open', attributes: { current_position: 100 } });
 				else if (kind === 'scene') this.set(id, { state: iso(0) });
@@ -471,6 +485,55 @@ export class DemoBackend implements Backend {
 		else if (name === 'remove_item') this.items = this.items.filter((i) => i.uid !== data.item);
 		else this.items = this.items.filter((i) => i.status !== 'completed');
 		for (const tell of this.todoListeners) tell({ items: this.items });
+	}
+
+	/** Einem Sprachgerät angesagt */
+	private spoken: SpokenItem[] = [{ timer_id: 'k', name: demoWords('Kartoffeln'), status: 'active', total_duration: 1500, created_duration: 1500, paused_remaining: null, finishes_at: iso(14.6 * 60_000), ended_at: null }];
+	private spokenListeners = new Set<(data: any) => void>();
+	private noticeListeners = new Set<(data: any) => void>();
+	private speak(name: string, data: Record<string, any>) {
+		const now = Date.now();
+		const seconds = Number(data.duration?.seconds ?? 0);
+		const left = (x: SpokenItem) => (x.finishes_at ? (Date.parse(x.finishes_at) - now) / 1000 : (x.paused_remaining ?? 0));
+		const ends = (s: number) => new Date(now + s * 1000).toISOString();
+		if (name === 'create_timer') this.spoken = [...this.spoken, { timer_id: String(now), name: data.name ?? null, status: 'active', total_duration: seconds, created_duration: seconds, paused_remaining: null, finishes_at: ends(seconds), ended_at: null }];
+		else if (name === 'remove_timer' || name === 'cancel_timer') this.spoken = this.spoken.filter((x) => x.timer_id !== data.timer_id);
+		else this.spoken = this.spoken.map((x) => {
+			if (x.timer_id !== data.timer_id) return x;
+			if (name === 'pause_timer') return { ...x, status: 'paused', paused_remaining: left(x), finishes_at: null };
+			if (name === 'unpause_timer') return { ...x, status: 'active', paused_remaining: null, finishes_at: ends(left(x)) };
+			const next = left(x) + seconds;
+			return { ...x, total_duration: Math.max(x.total_duration, next), ...(x.status === 'paused' ? { paused_remaining: next } : { finishes_at: ends(next) }) };
+		});
+		this.set('timer_list.sprachgeraet', { state: String(this.spoken.filter((x) => x.status === 'active').length) });
+		for (const tell of this.spokenListeners) tell({ type: 'timers', timers: this.spoken });
+	}
+
+	/** Antwortet auf ein paar Sätze, damit man das Gespräch ausprobieren kann */
+	private converse(message: Record<string, any>, tell: (event: { type: string; data?: any }) => void) {
+		const timers: ReturnType<typeof setTimeout>[] = [];
+		const later = (ms: number, run: () => void) => timers.push(setTimeout(run, ms));
+		const spoken = message.start_stage === 'stt';
+		const asked = spoken ? demoWords('Mach das Licht im Wohnzimmer an') : String(message.input.text);
+		const [wetter, licht] = [this.states['weather.zuhause'], this.states['light.wohnzimmer']];
+		const lamps = Object.values(this.states).filter((e) => e.entity_id.startsWith('light.') && e.state === 'on' && !e.attributes.entity_id).map((e) => e.attributes.friendly_name);
+		const answer = () => {
+			if (/wetter|weather/i.test(asked)) return `${demoWords('Draußen sind es gerade')} ${wetter?.attributes.temperature} °C. ${demoWords('Heute bleibt es freundlich, am Abend kann es etwas regnen.')}`;
+			if (/welche|which|what light/i.test(asked)) return lamps.length ? `${demoWords('Gerade leuchten:')} ${lamps.join(', ')}.` : demoWords('Es ist kein Licht an.');
+			if (licht && /licht|light/i.test(asked)) {
+				const on = !/ aus\b| off\b/i.test(asked);
+				this.service('light', on ? 'turn_on' : 'turn_off', { entity_id: 'light.wohnzimmer' });
+				return on ? demoWords('Das Licht im Wohnzimmer ist an.') : demoWords('Das Licht im Wohnzimmer ist aus.');
+			}
+			return demoWords('Hier in der Vorschau kenne ich nur ein paar Sätze. Mit deinem Home Assistant schalte ich Geräte, stelle Timer und beantworte Fragen.');
+		};
+		const start = spoken ? 2600 : 0;
+		if (spoken) later(start, () => tell({ type: 'stt-end', data: { stt_output: { text: asked } } }));
+		later(start + 1100, () => {
+			tell({ type: 'intent-end', data: { intent_output: { conversation_id: 'demo', response: { response_type: 'action_done', speech: { plain: { speech: answer() } } } } } });
+			tell({ type: 'run-end' });
+		});
+		return () => timers.forEach(clearTimeout);
 	}
 
 	/** Eigene Szenen und Abläufe */
@@ -582,6 +645,10 @@ export class DemoBackend implements Backend {
 					return this.store(message);
 				case 'demo/scene':
 					return this.saved.get(message.id);
+				case 'assist_pipeline/pipeline/list':
+					return { preferred_pipeline: 'a', pipelines: [{ id: 'a', name: demoWords('Luna'), stt_engine: 'stt.demo', tts_engine: null }] };
+				case 'system_log/list':
+					return LOG;
 				case 'get_services':
 					return { notify: { mobile_app_handy_alex: {}, mobile_app_handy_sam: {} } };
 				case 'frontend/get_user_data':
@@ -616,7 +683,17 @@ export class DemoBackend implements Backend {
 			this.todoListeners.add(tell);
 			tell({ items: this.items });
 			return () => void this.todoListeners.delete(tell);
-		} else if (message.type === 'render_template') onData({ result: String(message.template).replace(/\{\{.*?\}\}/g, '42') } as T);
+		} else if (message.type === 'timer_list/item/subscribe') {
+			const tell = onData as (data: any) => void;
+			this.spokenListeners.add(tell);
+			tell({ type: 'timers', timers: this.spoken });
+			return () => void this.spokenListeners.delete(tell);
+		} else if (message.type === 'persistent_notification/subscribe') {
+			this.noticeListeners.add(onData as (data: any) => void);
+			onData({ type: 'current', notifications: { 'http-login': { notification_id: 'http-login', title: 'Login attempt failed', message: `Login attempt or request with invalid authentication from ${INTRUDER}. See the log for details.`, created_at: iso(-52 * 60_000) } } } as T);
+			return () => void this.noticeListeners.delete(onData as (data: any) => void);
+		} else if (message.type === 'assist_pipeline/run') return this.converse(message, onData as (data: any) => void);
+		else if (message.type === 'render_template') onData({ result: String(message.template).replace(/\{\{.*?\}\}/g, '42') } as T);
 		return () => {};
 	}
 }

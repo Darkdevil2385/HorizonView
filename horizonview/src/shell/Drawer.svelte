@@ -19,6 +19,7 @@
 	import Announce from './Announce.svelte';
 	import Dashboards from './Dashboards.svelte';
 	import Flows from './Flows.svelte';
+	import Log from './Log.svelte';
 	import Notices from './Notices.svelte';
 	import QuickPanel from './QuickPanel.svelte';
 	import QuickTimer from './QuickTimer.svelte';
@@ -61,6 +62,8 @@
 				return t('Dashboard wählen');
 			case 'notices':
 				return t('Meldungen');
+			case 'log':
+				return t('Protokoll');
 			case 'search':
 				return t('Suche');
 			case 'announce':
@@ -84,11 +87,11 @@
 	});
 	/** Aus einem Kartenstapel geöffnet: Zurück führt wieder zu ihm */
 	const stack = $derived(!app.dash ? undefined : p.kind === 'card' ? findCard(app.dash, p.id)?.stack?.id : p.kind === 'add' ? app.dash.views.flatMap(allCards).find((c) => c.id === p.columnId)?.id : undefined);
-	const back = $derived(stack ? { kind: 'card' as const, id: stack } : p.kind === 'settings' ? (p.page ? (p.from ?? { kind: 'settings' as const }) : undefined) : p.kind === 'help' || p.kind === 'report' || p.kind === 'room' || p.kind === 'flows' ? p.from : p.kind === 'entity' ? last : p.kind === 'more' ? (p.config.back as typeof p | undefined) : undefined);
+	const back = $derived(stack ? { kind: 'card' as const, id: stack } : p.kind === 'settings' ? (p.page ? (p.from ?? { kind: 'settings' as const }) : undefined) : p.kind === 'help' || p.kind === 'report' || p.kind === 'room' || p.kind === 'flows' || p.kind === 'log' ? p.from : p.kind === 'entity' ? last : p.kind === 'more' ? (p.config.back as typeof p | undefined) : undefined);
 	const SWITCH = ['light', 'switch', 'fan', 'input_boolean', 'humidifier'];
 	/** Diese Fenster haben zwei Spalten */
 	const WIDE = ['weather', 'climate', 'lights', 'energy', 'vacuum', 'vehicle', 'covers', 'adguard', 'media', 'garden', 'wallbox', 'heating', 'air', 'usage', 'week', 'costs'];
-	const wide = $derived(p.kind === 'more' ? WIDE.includes(p.type) : p.kind === 'entity' && ['weather', 'vacuum', 'media_player', 'camera'].includes(domainOf(p.id)));
+	const wide = $derived(p.kind === 'log' || (p.kind === 'more' ? WIDE.includes(p.type) : p.kind === 'entity' && ['weather', 'vacuum', 'media_player', 'camera'].includes(domainOf(p.id))));
 	/** Tastatur und Vorleser springen ins Fenster und danach zurück */
 	function focus(el: HTMLElement) {
 		const last = document.activeElement as HTMLElement | null;
@@ -136,6 +139,7 @@
 			{:else if p.kind === 'help'}<Help from={p.from} />
 			{:else if p.kind === 'report'}<Report card={p.card} />
 			{:else if p.kind === 'notices'}<Notices />
+			{:else if p.kind === 'log'}<Log place={p.place} />
 			{:else if p.kind === 'search'}<Search />
 			{:else if p.kind === 'announce'}<Announce />
 			{:else if p.kind === 'timer'}<QuickTimer />

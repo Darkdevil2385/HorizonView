@@ -1,7 +1,7 @@
 import type { HassEntity } from 'home-assistant-js-websocket';
 import Receiver from '$cards/timer/Receiver.svelte';
 import type { Field } from '$cards/types';
-import type { EntityEntry } from './ha/ha.svelte';
+import { ha, type EntityEntry } from './ha/ha.svelte';
 import { domainOf, isGone, isOn } from './ha/format';
 import { works } from './hints/find';
 import { SOUNDS } from './shared/sound';
@@ -9,7 +9,7 @@ import { SOUNDS } from './shared/sound';
 /** Was die Kopfzeile ohne Auswahl zeigt */
 export const HEAD_SHOW = ['weather', 'climate', 'search', 'quick'];
 export const headFields: Field[] = [
-	{ key: 'show', label: 'In der Kopfzeile', hint: 'Antippen wählt aus, die Zahl ist die Reihenfolge.', type: 'chips', start: HEAD_SHOW, options: [['weather', 'Temperatur draußen'], ['climate', 'Temperatur drinnen'], ['persons', 'Personen'], ['open', 'Offene Fenster und Türen'], ['lights', 'Eingeschaltete Lichter'], ['active', 'Eingeschaltete Geräte'], ['locks', 'Offene Schlösser'], ['power', 'Stromverbrauch'], ['soc', 'Akkustand'], ['alarm', 'Alarmanlage'], ['values', 'Eigene Werte'], ['clock', 'Uhrzeit'], ['search', 'Suche'], ['quick', 'Schnellsteuerung'], ['announce', 'Durchsage']] },
+	{ key: 'show', label: 'In der Kopfzeile', hint: 'Antippen wählt aus, die Zahl ist die Reihenfolge.', type: 'chips', start: HEAD_SHOW, options: [['weather', 'Temperatur draußen'], ['climate', 'Temperatur drinnen'], ['persons', 'Personen'], ['open', 'Offene Fenster und Türen'], ['lights', 'Eingeschaltete Lichter'], ['active', 'Eingeschaltete Geräte'], ['locks', 'Offene Schlösser'], ['power', 'Stromverbrauch'], ['soc', 'Akkustand'], ['alarm', 'Alarmanlage'], ['values', 'Eigene Werte'], ['clock', 'Uhrzeit'], ['search', 'Suche'], ['quick', 'Schnellsteuerung'], ['announce', 'Durchsage'], ['assist', 'Assistent']] },
 	{ key: 'persons', label: 'Diese Personen', hint: 'Leer: alle', type: 'entities', domains: ['person'], when: (c) => (c.show ?? HEAD_SHOW).includes('persons') },
 	{ key: 'power', label: 'Sensor für den Stromverbrauch', hint: 'Leer: aus deiner Energie-Karte', type: 'entity', domains: ['sensor'], class: 'power', when: (c) => (c.show ?? HEAD_SHOW).includes('power') },
 	{ key: 'soc', label: 'Sensor für den Akkustand', hint: 'Leer: aus deiner Energie-Karte', type: 'entity', domains: ['sensor'], class: 'battery', when: (c) => (c.show ?? HEAD_SHOW).includes('soc') },
@@ -36,6 +36,7 @@ export const headFields: Field[] = [
 		],
 		create: () => ({ minutes: 5 })
 	},
+	{ key: 'voice', label: 'Gesprochene Timer zeigen', hint: 'Die du einem Sprachgerät von Home Assistant ansagst. Klingeln tut das Gerät selbst.', type: 'toggle', on: true, when: (c) => c.timer !== false && ha.ids().some((id) => domainOf(id) === 'timer_list') },
 	{ key: 'sound', label: 'Klingelton der Timer', hint: 'Eine Timer-Karte mit eigenem Ton geht vor.', type: 'select', options: SOUNDS, when: (c) => c.timer !== false },
 	{ key: 'volume', label: 'Lautstärke der Timer', type: 'number', min: 5, max: 100, start: 70, step: 5, unit: '%', when: (c) => c.timer !== false && c.sound !== 'none' },
 	{ key: 'ring', label: 'So lange klingeln', type: 'number', min: 5, max: 600, start: 60, step: 5, unit: 's', when: (c) => c.timer !== false && c.sound !== 'none' },

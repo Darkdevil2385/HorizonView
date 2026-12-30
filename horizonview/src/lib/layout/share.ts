@@ -87,7 +87,7 @@ export function shareSettings(source: Dashboard, to: Dashboard, parts: SettingsP
 	if (parts.includes('look') && to.look.navOwn) linkViews({ navOwn: to.look.navOwn }, source, to);
 	for (const k of ['wall', 'card'] as const) if (parts.includes(k)) take(source.look, to.look, [k]);
 	if (parts.includes('hints')) take(source, to, ['hints']);
-	if (parts.includes('header')) take(source, to, ['header', 'quick']);
+	if (parts.includes('header')) take(source, to, ['header', 'quick', 'assist']);
 	const panel = { ...to.panel };
 	const saver = (k: string) => SAVER.includes(k as keyof Panel);
 	if (parts.includes('saver')) take(source.panel ?? {}, panel, SAVER);

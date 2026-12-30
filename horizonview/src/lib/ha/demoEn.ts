@@ -8,7 +8,7 @@ const EN: Record<string, string> = {
 	// Geräte
 	Deckenlampe: 'Ceiling light', Stehlampe: 'Floor lamp', Küchenlicht: 'Kitchen light', Nachttisch: 'Bedside lamp', Kaffeemaschine: 'Coffee machine', 'Balkon-Steckdose': 'Balcony plug', 'Steckdose Balkon': 'Balcony plug',
 	'Rollo Wohnzimmer': 'Living room shutter', 'Rollo Küche': 'Kitchen shutter', Haustür: 'Front door', Garagentor: 'Garage door', 'Fenster Bad': 'Bathroom window', 'Fenster Wohnzimmer': 'Living room window', 'Rauchmelder Flur': 'Hallway smoke detector', Fernseher: 'TV', Waschmaschine: 'Washing machine', Trockner: 'Dryer', Kühlschrank: 'Fridge', Spülmaschine: 'Dishwasher', Wärmepumpe: 'Heat pump',
-	Wechselrichter: 'Inverter', Hausakku: 'Home battery', Auto: 'Car', 'E-Auto': 'Electric car', '3D-Drucker': '3D printer', Bürodrucker: 'Office printer', Rasenmäher: 'Lawn mower', Ladestation: 'Charger', Heizung: 'Heating', Warmwasser: 'Hot water', Fernbedienung: 'Remote control', Klingel: 'Doorbell', Wandtablet: 'Wall tablet', Eieruhr: 'Egg timer',
+	Wechselrichter: 'Inverter', Hausakku: 'Home battery', Auto: 'Car', 'E-Auto': 'Electric car', '3D-Drucker': '3D printer', Bürodrucker: 'Office printer', Rasenmäher: 'Lawn mower', Ladestation: 'Charger', Heizung: 'Heating', Warmwasser: 'Hot water', Fernbedienung: 'Remote control', Klingel: 'Doorbell', Wandtablet: 'Wall tablet', Eieruhr: 'Egg timer', Sprachgerät: 'Voice device', Kartoffeln: 'Potatoes',
 	'Handy Sam': "Sam's phone", 'Handy Sam Akku': "Sam's phone battery", Aquarium: 'Aquarium', Sonne: 'Sun', Beispiel: 'Example', Elektro: 'Electric',
 	// Messwerte
 	Temperatur: 'temperature', Außentemperatur: 'Outdoor temperature', Feuchte: 'humidity', Bodenfeuchte: 'soil moisture', Feinstaub: 'particulates', Wasserzähler: 'Water meter', Gaszähler: 'Gas meter', Batterie: 'battery', Bewegung: 'motion', Leistung: 'power', Energie: 'energy', Akku: 'Battery', 'Akku-Stand': 'Battery level', Reichweite: 'Range', Kilometerstand: 'Odometer', Ladekabel: 'Charging cable', Kofferraum: 'Boot',
@@ -31,6 +31,10 @@ const EN: Record<string, string> = {
 	Zusammen: 'Together', Urlaub: 'Holiday', 'Ab ans Meer': 'Off to the sea', Feste: 'Festivals', 'Zuhause-Gast': 'Home-Guest', 'beispiel;1234': 'example;1234', 'Willkommen!': 'Welcome!', Webseite: 'Website', 'Als Balken': 'As bars',
 	// Seiten und Karten
 	Licht: 'Lights', Stapel: 'Stacks', Rollos: 'Shutters', 'Ringe und Balken': 'Rings and bars', 'Energie gerade': 'Energy now', 'Heute im Haus': 'Today at home', Kacheln: 'Tiles', Klima: 'Climate', Kameras: 'Cameras', Haushalt: 'Household', Kreise: 'Circles', 'Als Haus': 'As a house', 'Als Geräte': 'As devices', 'Als Ring': 'As a ring', 'Jetzt gerade': 'Right now', Klassisch: 'Classic', 'Luft und Zähler': 'Air and meters', 'Als Liste': 'As a list', 'Dieses Jahr': 'This year', Gesichter: 'Faces', Wetter: 'Weather', Alltag: 'Everyday', Grundriss: 'Floor plan', Vorschau: 'Preview',
+	// Assistent
+	'Mach das Licht im Wohnzimmer an': 'Turn on the living room light', 'Draußen sind es gerade': 'Outside it is', 'Heute bleibt es freundlich, am Abend kann es etwas regnen.': 'It stays fair today, with a little rain possible this evening.', 'Gerade leuchten:': 'These are on:', 'Es ist kein Licht an.': 'No lights are on.',
+	'Das Licht im Wohnzimmer ist an.': 'The living room light is on.', 'Das Licht im Wohnzimmer ist aus.': 'The living room light is off.',
+	'Hier in der Vorschau kenne ich nur ein paar Sätze. Mit deinem Home Assistant schalte ich Geräte, stelle Timer und beantworte Fragen.': 'In this preview I only know a few sentences. With your Home Assistant I switch devices, set timers and answer questions.',
 	'Falscher Code (in der Vorschau: 1234)': 'Wrong code (in the preview: 1234)', 'Im Demo-Modus nicht verfügbar': 'Not available in demo mode'
 };
 /** Allein stehend anders als hinter einem Gerätenamen: „Energie“ als Seite, „energy“ als Messwert */

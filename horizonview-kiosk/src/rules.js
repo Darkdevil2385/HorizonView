@@ -43,6 +43,21 @@ export function judge(target, home) {
 	return 'extern';
 }
 
+/**
+ * Adressen, denen Chromium das Mikrofon auch über http gibt: nur das eigene Dashboard.
+ * Beide Ports, weil HorizonView auch in einer Seite von Home Assistant stecken kann.
+ */
+export function ownOrigins(home) {
+	const url = web(home);
+	if (url?.protocol !== 'http:') return [];
+	return [...new Set([url.origin, `http://${url.hostname}:8099`, `http://${url.hostname}:8123`])];
+}
+/** Darf diese Seite das Mikrofon öffnen? Nur das eigene Dashboard, und nur Ton. */
+export function mayListen(page, home, kinds) {
+	const [to, from] = [web(page), web(home)];
+	return Boolean(to && from && to.hostname === from.hostname && kinds?.length && kinds.every((k) => k === 'audio'));
+}
+
 /** Adresse ohne alles, was geheim sein kann */
 export function plain(href) {
 	const url = web(href);

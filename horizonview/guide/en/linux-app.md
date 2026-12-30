@@ -78,6 +78,7 @@ If the add-on brings a new version, the device shows “Update”. **Update** in
 | Problem | Solution |
 |---|---|
 | “HorizonView cannot be reached right now” | The app continues by itself as soon as HorizonView answers. If the address is no longer right, open **Device menu** → **Change address**. |
+| Microphone does not work | The app only gives it to your own dashboard and only for the [voice assistant](use.md#talk-to-your-home). After the first setup, restart the device once. |
 | No sound | **Display and sound** → choose another sound output and press **Test sound**. If the speaker is in the monitor, choose HDMI. |
 | The screen only goes black | The desktop does not allow turning it off. GNOME, KDE and X11 can. |
 | Anything else | The log is on the device in `~/.config/horizonview-kiosk/log.txt`. |

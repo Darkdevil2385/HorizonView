@@ -104,7 +104,7 @@ export function linesOf(lines: string[]): Map<string, number> {
 }
 
 const keys = <T>(all: Record<keyof T, 1>) => Object.keys(all);
-const DASHBOARD = keys<Dashboard>({ version: 1, id: 1, name: 1, rev: 1, look: 1, panel: 1, hints: 1, quick: 1, header: 1, greeting: 1, weather: 1, climate: 1, views: 1, groups: 1 });
+const DASHBOARD = keys<Dashboard>({ version: 1, id: 1, name: 1, rev: 1, look: 1, panel: 1, hints: 1, quick: 1, header: 1, assist: 1, greeting: 1, weather: 1, climate: 1, views: 1, groups: 1 });
 const VIEW = keys<View>({ id: 1, name: 1, icon: 1, under: 1, pin: 1, hidden: 1, free: 1, fill: 1, placed: 1, rows: 1 });
 const ROW = keys<Row>({ id: 1, title: 1, fold: 1, columns: 1 });
 const COLUMN = keys<Column>({ id: 1, width: 1, cards: 1 });

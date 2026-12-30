@@ -33,7 +33,7 @@
 	}
 </script>
 
-<Running />
+<Running {config} />
 <input class="field" placeholder={t('Wofür? z. B. Kuchen')} aria-label={t('Name')} maxlength="60" bind:value={name} />
 <div class="tiles">
 	{#each presets as p, i (i)}

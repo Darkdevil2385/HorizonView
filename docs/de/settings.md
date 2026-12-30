@@ -35,6 +35,7 @@
 | ein zweites Dashboard anlegen | [Dashboards und Benutzer](#dashboards-und-benutzer) |
 | festlegen, wer was sieht | [Dashboards und Benutzer](#dashboards-und-benutzer) |
 | Sätze an alle Bildschirme schicken | [Durchsagen](#durchsagen) |
+| mit dem Haus reden und einen Lichtschweif fliegen lassen | [Sprachassistent](#sprachassistent) |
 | den Linux-Bildschirm steuern | [Wandgeräte](#wandgeräte) |
 | sichern oder einen alten Stand zurückholen | [Sichern, Sprache und Code](#sichern-sprache-und-code) |
 | die Sprache ändern | [Sichern, Sprache und Code](#sichern-sprache-und-code) |
@@ -132,6 +133,12 @@ Nachfragen vor dem Schalten, PIN für Geräte, Seiten und das Bearbeiten, Bildsc
 <img src="../images/de/settings-announce.webp" width="420" alt="Einstellungen Durchsagen">
 
 Ein- und ausschalten, Ton, Lautstärke, Stimme, fertige Sätze und eine Zeit ohne Ton.
+
+### Sprachassistent
+
+<img src="../images/de/settings-assist.webp" width="420" alt="Einstellungen Sprachassistent">
+
+Wer antwortet, welche Gestalt fliegt und wann, eigenes Bild als Gestalt, Farben, Größe, Tempo, Platz des Knopfs, Mikrofon, Vorlesen und eigene Vorschläge zum Antippen. Wie du ihn benutzt, steht unter [Mit dem Haus reden](use.md#mit-dem-haus-reden).
 
 ### Wandgeräte
 

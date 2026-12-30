@@ -20,6 +20,8 @@ Schaltwege: GNOME, wlopm, KDE, X11; sonst wird das Bild nur schwarz.
 
 Einmal mit Code verbinden (Gerätemenü → „Mit HorizonView verbinden“, dann in HorizonView Einstellungen → Wandgeräte). Danach fragt die App dauerhaft beim Add-on nach Befehlen, es gibt am Gerät keinen offenen Port. `src/protocol.js` beschreibt das Verfahren und wird auch vom Server benutzt, `src/link.js` ist die Seite des Geräts, `src/update.js` spielt neue Fassungen ein. Startet eine neue Fassung dreimal nicht, holt `start.sh` die alte zurück.
 
+Das Mikrofon bekommt nur das eigene Dashboard, für den Sprachassistenten und nur auf Knopfdruck. Damit Chromium es auch über http freigibt, gilt die eingerichtete Adresse beim Start als sicher (`ownOrigins` in `src/rules.js`). Nach der ersten Einrichtung deshalb einmal neu starten. Kamera und Standort bleiben zu.
+
 ## Einrichten
 
 Als der Benutzer, unter dem die Oberfläche läuft, ohne `sudo`:

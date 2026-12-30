@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { announce } from '$lib/announce/announce.svelte';
 	import { app } from '$lib/app.svelte';
+	import { assist } from '$lib/assist/assist.svelte';
 	import { guard } from '$lib/guard/guard.svelte';
 	import { clock, isOn } from '$lib/ha/format';
 	import { ha } from '$lib/ha/ha.svelte';
@@ -127,6 +128,7 @@
 			quick: { id: 'quick', icon: 'mdi:lightning-bolt-outline', name: t('Schnellsteuerung'), press: () => (app.panel = { kind: 'quick' }) },
 			bell: { id: 'bell', icon: 'mdi:bell-outline', name: t('Meldungen'), badge: hints.count, press: () => (app.panel = { kind: 'notices' }) },
 			announce: announce.on && { id: 'announce', icon: 'mdi:bullhorn-outline', name: t('Durchsage'), press: () => (app.panel = { kind: 'announce' }) },
+			assist: assist.on && { id: 'assist', icon: 'mdi:creation-outline', name: assist.name, press: () => assist.toggle() },
 			timer: { id: 'timer', icon: 'mdi:timer-outline', name: t('Timer'), press: () => (app.panel = { kind: 'timer' }) },
 			theme: { id: 'theme', icon: theme.light ? 'mdi:weather-night' : 'mdi:white-balance-sunny', name: theme.light ? t('Dunkel') : t('Hell'), press: () => theme.set(theme.light ? 'dark' : 'light') },
 			boards: app.list.length > 1 && { id: 'boards', icon: 'mdi:view-dashboard-outline', name: t('Dashboards'), press: () => (app.panel = { kind: 'dashboards' }) },

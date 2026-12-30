@@ -1,5 +1,6 @@
 import type { Field } from '$cards/types';
 import { app, type Panel } from '$lib/app.svelte';
+import { CLOSE, PALETTES } from '$lib/assist/assist';
 import { SOUNDS } from '$lib/shared/sound';
 import { GUARD_KEEP, GUARD_KINDS, GUARD_START } from '$lib/guard/rules';
 import { allCardsFields, wallFields } from './designFields';
@@ -16,6 +17,9 @@ import MenuForms from './MenuForms.svelte';
 import { reachable, wordsOf } from './reachable';
 import SaverPhotos from './SaverPhotos.svelte';
 import AnnounceVoice from './AnnounceVoice.svelte';
+import AssistEar from './AssistEar.svelte';
+import AssistImage from './AssistImage.svelte';
+import AssistPick from './AssistPick.svelte';
 import SoundTry from './SoundTry.svelte';
 import SaverTry from './SaverTry.svelte';
 import ScreenSize from './ScreenSize.svelte';
@@ -23,8 +27,8 @@ import ScreenSize from './ScreenSize.svelte';
 /** Für wen etwas gilt: dieses Dashboard, nur dieses Gerät, alle oder gespeichert in Home Assistant */
 export type Scope = 'dash' | 'device' | 'all' | 'ha';
 /** Wo die Angaben im Dashboard stehen */
-export type GroupId = 'dash' | 'look' | 'wall' | 'card' | 'header' | 'quick' | 'hints' | 'panel' | 'guard' | 'announce';
-export type PageId = 'look' | 'screen' | 'head' | 'quick' | 'hints' | 'wall' | 'saver' | 'guard' | 'announce' | 'device' | 'dashboards' | 'kiosks' | 'more' | 'missing';
+export type GroupId = 'dash' | 'look' | 'wall' | 'card' | 'header' | 'quick' | 'hints' | 'panel' | 'guard' | 'announce' | 'assist';
+export type PageId = 'look' | 'screen' | 'head' | 'quick' | 'hints' | 'wall' | 'saver' | 'guard' | 'announce' | 'assist' | 'device' | 'dashboards' | 'kiosks' | 'more' | 'missing';
 
 export const nameFields: Field[] = [{ key: 'name', label: 'Name des Dashboards', type: 'text' }];
 export const helloFields: Field[] = [
@@ -78,7 +82,7 @@ export const menuFields: Field[] = [
 	{ key: 'navAlign', label: 'Einträge ausrichten', type: 'select', options: [['', 'Mittig'], ['start', 'Am Anfang'], ['end', 'Am Ende']], when: (c) => c.navForm !== 'button' },
 	{ key: 'navSub', label: 'Unterpunkte öffnen sich', hint: 'Unterpunkte legst du bei den Seiten an.', type: 'select', options: [['', 'Automatisch'], ['fly', 'Als Fenster daneben'], ['fold', 'Ausgeklappt im Menü']], when: named },
 	{ key: 'navJump', label: 'Gruppe öffnet gleich ihre erste Seite', type: 'toggle' },
-	{ key: 'navExtra', label: 'Weitere Knöpfe im Menü', type: 'chips', options: [['clock', 'Uhrzeit'], ['search', 'Suche'], ['quick', 'Schnellsteuerung'], ['bell', 'Meldungen'], ['announce', 'Durchsage'], ['timer', 'Timer'], ['theme', 'Hell und Dunkel'], ['boards', 'Dashboard wechseln'], ['lock', 'Bildschirm sperren']] },
+	{ key: 'navExtra', label: 'Weitere Knöpfe im Menü', type: 'chips', options: [['clock', 'Uhrzeit'], ['search', 'Suche'], ['quick', 'Schnellsteuerung'], ['bell', 'Meldungen'], ['announce', 'Durchsage'], ['assist', 'Assistent'], ['timer', 'Timer'], ['theme', 'Hell und Dunkel'], ['boards', 'Dashboard wechseln'], ['lock', 'Bildschirm sperren']] },
 	{ key: 'navOwn', label: 'Eigene Einträge im Menü', hint: 'z. B. ein Gerät schalten oder eine Webseite öffnen', type: 'list', item: 'Eintrag', fields: [{ key: 'name', label: 'Name', type: 'text' }, { key: 'icon', label: 'Symbol', type: 'icon' }, { key: 'action', label: 'Beim Antippen', type: 'action' }] },
 	{ key: 'navPhone', label: 'Menü am Handy', type: 'select', options: [['', 'Leiste unten'], ['icons', 'Leiste unten, nur Symbole'], ['button', 'Hinter einem Knopf']] },
 	{ key: 'swipe', label: 'Wischen wechselt die Seite', type: 'select', options: [['', 'Nur am Handy'], ['all', 'Überall'], ['off', 'Nie']] },
@@ -94,6 +98,34 @@ export const announceFields: Field[] = [
 	{ key: 'phrases', label: 'Fertige Sätze', hint: 'Zum Antippen statt Schreiben', type: 'list', item: 'Satz', say: (x) => String(x.text ?? ''), fields: [{ key: 'text', label: 'Text', type: 'text' }], when: loud },
 	{ key: 'quietFrom', label: 'Ohne Ton ab', hint: 'In dieser Zeit erscheint nur der Text.', type: 'time', when: loud },
 	{ key: 'quietTo', label: 'Mit Ton ab', type: 'time', when: (c) => loud(c) && Boolean(c.quietFrom) }
+];
+const shown = (c: Config) => loud(c) && c.form !== 'ring';
+export const assistFields: Field[] = [
+	{ key: 'on', label: 'Assistent zeigen', hint: 'Ein Lichtschweif fliegt über das Dashboard. Ein Tipp auf den Knopf, und daraus entsteht ein Tier oder dein eigenes Bild.', type: 'toggle' },
+	{ key: 'pipeline', label: 'Wer antwortet', hint: 'Sprachassistenten legst du in Home Assistant an. Er darf schalten, was dort für ihn freigegeben ist.', type: 'custom', component: AssistPick, when: loud },
+	{ key: 'name', label: 'Name', hint: 'Leer: wie in Home Assistant', type: 'text', when: loud },
+	{ key: 'form', label: 'Gestalt', type: 'select', options: [['', 'Katze'], ['dog', 'Hund'], ['tiger', 'Tiger'], ['stag', 'Hirsch'], ['owl', 'Eule'], ['image', 'Eigenes Bild'], ['ring', 'Nur der Knopf']], when: loud },
+	{ key: 'image', label: 'Eigenes Bild', type: 'custom', component: AssistImage, when: (c) => loud(c) && c.form === 'image' },
+	{ key: 'look', label: 'Aussehen', type: 'select', options: [['', 'Bild mit Leuchten'], ['light', 'Nur Lichtpunkte']], when: shown },
+	{ key: 'mirror', label: 'Spiegeln', type: 'toggle', when: shown },
+	{ key: 'lift', label: 'Höhe auf der Kante', hint: 'Höher: schwebt über dem Fenster. Tiefer: sitzt davor.', type: 'number', min: -40, max: 40, step: 2, start: 0, unit: '%', when: shown },
+	{ key: 'fly', label: 'Fliegt', type: 'select', options: [['', 'Immer'], ['sometimes', 'Ab und zu'], ['called', 'Kommt nur, wenn ich sie rufe']], when: shown },
+	{ key: 'every', label: 'Nächster Flug nach', type: 'number', min: 1, max: 120, start: 5, unit: 'min', when: (c) => shown(c) && c.fly === 'sometimes' },
+	{ key: 'palette', label: 'Farben', type: 'select', options: PALETTES, when: loud },
+	{ key: 'color', label: 'Eigene Farbe', type: 'color', when: (c) => loud(c) && c.palette === 'own' },
+	{ key: 'size', label: 'Größe', type: 'number', min: 50, max: 220, step: 10, start: 100, unit: '%', when: shown },
+	{ key: 'speed', label: 'Tempo', type: 'number', min: 30, max: 250, step: 10, start: 100, unit: '%', when: shown },
+	{ key: 'light', label: 'Helligkeit', type: 'number', min: 20, max: 100, step: 10, start: 100, unit: '%', when: shown },
+	{ key: 'saver', label: 'Fliegt auch über den Bildschirmschoner', hint: 'Abgedunkelt und bei der Nachtuhr bleibt es dunkel.', type: 'toggle', on: true, when: shown },
+	{ key: 'place', label: 'Platz des Knopfs', hint: 'Ohne eigenen Knopf öffnest du den Assistenten aus Kopfzeile, Menü oder Suche.', type: 'select', options: [['', 'Unten rechts'], ['left', 'Unten links'], ['none', 'Kein eigener Knopf']], when: loud },
+	{ key: 'ear', label: 'Zuhören', type: 'custom', component: AssistEar, when: loud },
+	{ key: 'satellite', label: 'Sprachgerät', hint: 'Hört zu, wo der Browser kein Mikrofon hat. Spricht jemand mit ihm, kommt die Gestalt zum Knopf.', type: 'entity', domains: ['assist_satellite'], when: loud },
+	{ key: 'listen', label: 'Beim Öffnen gleich zuhören', hint: 'Nur mit dem Mikrofon dieses Geräts', type: 'toggle', when: loud },
+	{ key: 'speak', label: 'Antworten vorlesen', type: 'select', options: [['', 'Wenn ich gesprochen habe'], ['always', 'Immer'], ['never', 'Nie']], when: loud },
+	{ key: 'volume', label: 'Lautstärke der Stimme', type: 'number', min: 10, max: 100, step: 10, start: 80, unit: '%', when: (c) => loud(c) && c.speak !== 'never' },
+	{ key: 'again', label: 'Nach einer Rückfrage weiter zuhören', type: 'toggle', on: true, when: loud },
+	{ key: 'phrases', label: 'Vorschläge zum Antippen', hint: 'Leer: drei Beispiele', type: 'list', item: 'Satz', say: (x) => String(x.text ?? ''), fields: [{ key: 'text', label: 'Text', type: 'text' }], when: loud },
+	{ key: 'close', label: 'Fenster schließt sich nach', hint: 'Wenn niemand mehr schreibt oder spricht. Bei 0 nie.', type: 'number', min: 0, max: 600, step: 10, start: CLOSE, unit: 's', when: loud }
 ];
 const WAKE = { key: 'wake', label: 'Aufwecken durch', hint: 'z. B. ein Bewegungsmelder. Solange er jemanden sieht, bleibt der Bildschirm an.', type: 'entity', domains: ['binary_sensor', 'input_boolean', 'switch'] } satisfies Field;
 export const panelFields: Field[] = [
@@ -158,6 +190,7 @@ export const PAGES: Page[] = [
 	{ id: 'device', name: 'Anzeige und App', icon: 'mdi:cellphone-cog', scope: 'device', words: 'dieses gerät handy installieren hell dunkel' },
 	{ id: 'dashboards', name: 'Dashboards und Benutzer', icon: 'mdi:view-dashboard-outline', scope: 'all', words: 'profil neu anlegen wechseln übertragen personen' },
 	{ id: 'announce', name: 'Durchsagen', icon: 'mdi:bullhorn-outline', scope: 'all', words: 'rufen sprechen vorlesen stimme tts piper intercom gegensprechen essen fertig ansage gong' },
+	{ id: 'assist', name: 'Sprachassistent', icon: 'mdi:creation-outline', scope: 'dash', words: 'assistent assist voice stimme sprechen reden mikrofon ki ai chat jarvis alexa siri fliegen patronus gestalt lichtpunkte partikel schweif katze eule fuchs hirsch' },
 	{ id: 'kiosks', name: 'Wandgeräte', icon: 'mdi:monitor-dashboard', scope: 'all', words: 'kiosk linux raspberry touchkio wandmonitor app fernsteuern bildschirm code koppeln verbinden' },
 	{ id: 'more', name: 'Sichern, Sprache und Code', icon: 'mdi:cog-outline', scope: 'all', words: 'wetterdienste standort backup erweitert schlüssel version' }
 ];
@@ -179,6 +212,7 @@ export const ON_PAGE: [PageId, GroupId, Field[]][] = [
 	['saver', 'panel', saverFields],
 	['guard', 'guard', guardFields],
 	['announce', 'announce', announceFields],
+	['assist', 'assist', assistFields],
 	['dashboards', 'dash', nameFields]
 ];
 interface Item {

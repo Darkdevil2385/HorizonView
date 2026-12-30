@@ -11,8 +11,8 @@ const TEXT = /\.(ts|js|mjs|svelte|json|yaml|yml|md|txt|sh|css|html|svg|webmanife
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name === '.git' ? [] : e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
 
-/** Was in keinem Fall hinausdarf. `words`: private Namen, stehen selbst nur im Ordner `private`. */
-export function leaks(dir, { keys = [], words = [], pictures = [] }) {
+/** Was in keinem Fall hinausdarf. `bytes`: Inhalt privater Bilder, egal unter welchem Namen. `words`: private Namen, stehen selbst nur im Ordner `private`. */
+export function leaks(dir, { keys = [], words = [], pictures = [], bytes = [] }) {
 	const found = [];
 	const names = words.map((w) => [w, new RegExp(`(?<![\\p{L}\\d])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'iu')]);
 	for (const file of files(dir)) {
@@ -20,6 +20,7 @@ export function leaks(dir, { keys = [], words = [], pictures = [] }) {
 		if (/(^|\/)(keys|secrets)\.json$|(^|\/)\.env/.test(at)) found.push(`${at}: Schlüsseldatei`);
 		if (pictures.includes(basename(file))) found.push(`${at}: privates Bild`);
 		const data = readFileSync(file);
+		if (bytes.some((b) => data.equals(b))) found.push(`${at}: privates Bild`);
 		if (keys.some((k) => data.includes(k))) found.push(`${at}: Schlüssel`);
 		if (!TEXT.test(at) || at.endsWith('/mdi.json')) continue;
 		const text = data.toString('utf8');
@@ -110,7 +111,8 @@ jobs:
 	const found = leaks(out, {
 		keys: read('keys.json', (t) => Object.values(JSON.parse(t)).map(String)),
 		words: read('woerter.txt', (t) => t.split(/\r?\n/).map((w) => w.trim()).filter(Boolean)),
-		pictures: existsSync(join(own, 'media')) ? readdirSync(join(own, 'media')).filter((name) => !existsSync(join(root, 'media', name))) : []
+		pictures: existsSync(join(own, 'media')) ? readdirSync(join(own, 'media')).filter((name) => !existsSync(join(root, 'media', name))) : [],
+		bytes: existsSync(join(own, 'cat')) ? files(join(own, 'cat')).filter((f) => f.endsWith('.webp')).map((f) => readFileSync(f)) : []
 	});
 	// Ein halbes Paket soll niemand versehentlich hochladen
 	if (found.length) for (const part of PARTS) rmSync(join(out, part), { recursive: true, force: true });

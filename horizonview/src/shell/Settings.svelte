@@ -2,6 +2,7 @@
 	import type { Field } from '$cards/types';
 	import { announce } from '$lib/announce/announce.svelte';
 	import { app } from '$lib/app.svelte';
+	import { assist } from '$lib/assist/assist.svelte';
 	import { allCardsFields, wallFields } from '../editor/designFields';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { headFields, quickFields } from '$lib/head';
@@ -14,9 +15,9 @@
 	import { flash } from '$lib/ui/spot';
 	import { untrack } from 'svelte';
 	import Designs from '../editor/Designs.svelte';
-	import { easyKeys, EASY_ANNOUNCE, EASY_CARDS, EASY_GUARD, EASY_HEAD, EASY_HELLO, EASY_LOOK, EASY_MENU, EASY_PANEL, EASY_SAVER, EASY_SCREEN } from '../editor/easy';
+	import { easyKeys, EASY_ANNOUNCE, EASY_ASSIST, EASY_CARDS, EASY_GUARD, EASY_HEAD, EASY_HELLO, EASY_LOOK, EASY_MENU, EASY_PANEL, EASY_SAVER, EASY_SCREEN } from '../editor/easy';
 	import Fields from '../editor/Fields.svelte';
-	import { announceFields, changeGroup, configOf, guardFields, helloFields, lookFields, menuFields, pageOf, panelFields, saverFields, screenFields, type GroupId, type PageId } from '../editor/settings';
+	import { announceFields, assistFields, changeGroup, configOf, guardFields, helloFields, lookFields, menuFields, pageOf, panelFields, saverFields, screenFields, type GroupId, type PageId } from '../editor/settings';
 	import Templates from '../editor/Templates.svelte';
 	import InstallApp from './InstallApp.svelte';
 	import Missing from './Missing.svelte';
@@ -84,6 +85,12 @@
 	{:else if page === 'announce'}
 		{@render group('announce', announceFields, EASY_ANNOUNCE)}
 		{#if app.settings.announce?.on}<small>{t('Durchsagen findest du in der Schnellsteuerung und in der Suche. Einen eigenen Knopf gibt es unter „Kopfzeile und Menü“.')} {t('Andere Geräte übernehmen es, sobald sie die Seite neu laden.')}</small>{/if}
+	{:else if page === 'assist'}
+		{@render group('assist', assistFields, EASY_ASSIST)}
+		{#if app.dash.assist?.on}
+			<button class="btn" onclick={() => assist.toggle()}><Icon name="mdi:creation-outline" size={18} />{t('Hier ausprobieren')}</button>
+			{#if app.settings.guard?.on}<small>{t('Der Assistent fragt nicht nach deiner PIN. Was er nicht schalten soll, nimmst du ihm in Home Assistant unter „Sprachassistenten“ weg.')}</small>{/if}
+		{/if}
 	{:else if page === 'kiosks'}<SettingsKiosks {find} />
 	{:else if page === 'more'}<SettingsMore {find} />
 	{:else}<Missing />{/if}

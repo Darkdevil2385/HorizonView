@@ -17,7 +17,7 @@ export default {
 	words: 'küchentimer eieruhr kurzzeitwecker wecker stoppuhr kochen backen countdown',
 	component: Card,
 	more: More,
-	hidden: (c) => c.empty === 'hide' && !shared.timers.length && !((c.entities ?? []) as string[]).some((id) => ['active', 'paused'].includes(ha.get(id)?.state ?? '')),
+	hidden: (c) => c.empty === 'hide' && !(c.own !== false && shared.seen(c).length) && !((c.entities ?? []) as string[]).some((id) => ['active', 'paused'].includes(ha.get(id)?.state ?? '')),
 	create: () => ({ presets: samples(), entities: find('timer').slice(0, 4) }),
 	suggest: (id, domain) => (domain === 'timer' ? { entities: [id], own: false } : undefined),
 	fields: [
@@ -41,6 +41,7 @@ export default {
 		{ key: 'custom', label: 'Eigene Dauer eingeben', type: 'toggle', on: true, when: (c) => c.own !== false, advanced: true },
 		{ key: 'entities', label: 'Timer aus Home Assistant', hint: 'Diese kannst du auch in Automationen verwenden.', type: 'entities', domains: ['timer'], advanced: true },
 		{ key: 'own', label: 'Timer von HorizonView zeigen', type: 'toggle', on: true, advanced: true },
+		{ key: 'voice', label: 'Gesprochene Timer zeigen', hint: 'Die du einem Sprachgerät von Home Assistant ansagst. Klingeln tut das Gerät selbst.', type: 'toggle', on: true, when: (c) => c.own !== false && find('timer_list').length > 0, advanced: true },
 		{ key: 'plus', label: 'Verlängern um', type: 'number', min: 1, max: 60, start: 1, unit: 'min', advanced: true },
 		{ key: 'empty', label: 'Wenn nichts läuft', type: 'select', options: [['', 'Schnellwahl zeigen'], ['hide', 'Karte ausblenden']], advanced: true },
 		{ key: 'color', label: 'Farbe', type: 'color', advanced: true }

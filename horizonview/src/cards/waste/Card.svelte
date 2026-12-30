@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { app } from '$lib/app.svelte';
-	import { dayName, startOfDay } from '$lib/ha/format';
+	import { startOfDay } from '$lib/ha/format';
 	import { glow } from '$lib/frame';
 	import { t } from '$lib/i18n';
 	import type { Config } from '$lib/types';
 	import Icon from '$lib/ui/Icon.svelte';
 	import { watchEvents, type CalEvent } from '../calendar/events';
-	import { DEFAULT_TYPES, nextPickups } from './logic';
+	import { defaultTypes, nextPickups, whenText } from './logic';
 
 	let { config }: { config: Config } = $props();
 	let events = $state.raw<CalEvent[]>();
@@ -17,11 +17,11 @@
 		const list = ids.split(',').filter(Boolean);
 		if (list.length) return watchEvents(list, new Date(today), 120, (e) => ((events = e), (failed = false)), () => (failed = true));
 	});
-	const next = $derived(nextPickups(events ?? [], config.types?.length ? config.types : DEFAULT_TYPES, config.until || '10:00', app.now));
+	const next = $derived(nextPickups(events ?? [], config.types?.length ? config.types : defaultTypes(), config.until || '10:00', app.now));
 	const columns = $derived(Math.min(4, Math.max(1, Number(config.columns) || 1)));
 	const WARN = ['#f87171', '#fb923c', '#fbbf24'];
 	const halo = (days?: number) => glow(days !== undefined && days <= 2 ? config.effect : '', WARN[days ?? 0]);
-	const text = (days: number | undefined, date?: Date) => (days === undefined ? (failed ? t('Nicht erreichbar') : events ? t('Kein Termin') : t('Lädt …')) : days < 2 ? dayName(date!, app.now) : days < 7 ? `${dayName(date!, app.now)}` : t('in {n} Tagen', { n: days }));
+	const text = (date?: Date) => (!date ? (failed ? t('Nicht erreichbar') : events ? t('Kein Termin') : t('Lädt …')) : whenText(date, app.now, config.weekday));
 </script>
 
 {#if !config.single}<div class="between head"><h3>{config.title || t('Abfall')}</h3><Icon name="mdi:trash-can-outline" size={18} /></div>{/if}
@@ -29,11 +29,11 @@
 	<div class={['empty', { glass: config.single }]}><Icon name="mdi:calendar-plus" />{t('Wähle den Kalender deiner Müllabfuhr')}</div>
 {:else}
 	<div class={['bins', { tiles: columns > 1 || config.single, single: config.single }]} style:--n={columns}>
-		{#each next as p (p.type.name)}
+		{#each next as p, i (i)}
 			{const h = $derived(halo(p.days))}
 			<div class={['bin', h.class, { glass: config.single, soon: p.days !== undefined && p.days < 2 }]} style="--c:{p.type.color || 'var(--accent)'};{h.style}">
 				<span class="round s"><Icon name={p.type.icon || 'mdi:trash-can-outline'} /></span>
-				<span class="text"><span class="name">{p.type.name}</span><b>{text(p.days, p.date)}</b></span>
+				<span class="text"><span class="name">{p.type.name}</span><b>{text(p.date)}</b></span>
 			</div>
 		{/each}
 	</div>

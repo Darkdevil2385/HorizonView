@@ -14,7 +14,7 @@
 
 {#if config.title && !config.single}<h3>{config.title}</h3>{/if}
 <div class={['items', { many: columns > 1, single: config.single }]} style:--n={columns}>
-{#each items as i (i.entity)}
+{#each items as i, n (n)}
 	{const e = $derived(ha.get(i.entity))}
 	<div class={['line', { glass: config.single }]}>
 		<button class="flex grow" onclick={() => app.details(i.entity)}><span class="round s"><Icon name={i.icon || iconOf(e, i.entity)} /></span><span class="cut">{i.name || nameOf(e, i.entity)}</span></button>

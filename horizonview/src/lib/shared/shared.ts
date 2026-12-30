@@ -16,6 +16,8 @@ export interface Countdown {
 	message?: string;
 	/** Nachricht ist raus */
 	sent?: boolean;
+	/** Einem Sprachgerät angesagt, liegt in Home Assistant und nicht hier */
+	spoken?: boolean;
 }
 export interface Note {
 	id: string;

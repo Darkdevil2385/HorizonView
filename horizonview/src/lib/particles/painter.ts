@@ -17,11 +17,11 @@ void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;
 float a=r<.105?1.:r<.18?mix(1.,.35,(r-.105)/.075):r<.4?mix(.35,.075,(r-.18)/.22):mix(.075,0.,(r-.4)/.6);
 a*=v.a;gl_FragColor=vec4(mix(vec3(1.),v.rgb,min(r/.105,1.))*a,a);}`;
 
-function webgl(canvas: HTMLCanvasElement): Painter | undefined {
+function webgl(canvas: HTMLCanvasElement, ink: boolean): Painter | undefined {
 	const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
 	if (!gl) return undefined;
 	const program = gl.createProgram()!;
-	for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+	for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, ink ? FRAGMENT.replace('vec3(1.)', 'v.rgb') : FRAGMENT]] as const) {
 		const shader = gl.createShader(type)!;
 		gl.shaderSource(shader, code);
 		gl.compileShader(shader);
@@ -36,7 +36,7 @@ function webgl(canvas: HTMLCanvasElement): Painter | undefined {
 	gl.vertexAttribPointer(p, 3, gl.FLOAT, false, STRIDE * 4, 0);
 	gl.vertexAttribPointer(c, 4, gl.FLOAT, false, STRIDE * 4, 12);
 	gl.enable(gl.BLEND);
-	gl.blendFunc(gl.ONE, gl.ONE);
+	gl.blendFunc(gl.ONE, ink ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
 	return {
 		paint(points, count) {
 			gl.viewport(0, 0, canvas.width, canvas.height);
@@ -51,7 +51,7 @@ function webgl(canvas: HTMLCanvasElement): Painter | undefined {
 	};
 }
 
-function plain(canvas: HTMLCanvasElement): Painter {
+function plain(canvas: HTMLCanvasElement, ink: boolean): Painter {
 	const c = canvas.getContext('2d')!;
 	const sprites = new Map<number, HTMLCanvasElement>();
 	const sprite = (key: number) => {
@@ -62,7 +62,7 @@ function plain(canvas: HTMLCanvasElement): Painter {
 		const g = s.getContext('2d')!;
 		const rgb = [key >> 8, (key >> 4) & 15, key & 15].map((x) => x * 17).join();
 		const glow = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-		for (const [at, color] of [[0, '255,255,255,1'], [0.105, `${rgb},1`], [0.18, `${rgb},.35`], [0.4, `${rgb},.075`], [1, `${rgb},0`]] as const) glow.addColorStop(at, `rgba(${color})`);
+		for (const [at, color] of [[0, ink ? `${rgb},1` : '255,255,255,1'], [0.105, `${rgb},1`], [0.18, `${rgb},.35`], [0.4, `${rgb},.075`], [1, `${rgb},0`]] as const) glow.addColorStop(at, `rgba(${color})`);
 		g.fillStyle = glow;
 		g.fillRect(0, 0, 48, 48);
 		sprites.set(key, s);
@@ -73,7 +73,7 @@ function plain(canvas: HTMLCanvasElement): Painter {
 			c.globalCompositeOperation = 'source-over';
 			c.globalAlpha = 1;
 			c.clearRect(0, 0, canvas.width, canvas.height);
-			c.globalCompositeOperation = 'lighter';
+			if (!ink) c.globalCompositeOperation = 'lighter';
 			for (let i = 0; i < count * STRIDE; i += STRIDE) {
 				const r = points[i + 2];
 				c.globalAlpha = Math.min(1, points[i + 6]);
@@ -83,4 +83,5 @@ function plain(canvas: HTMLCanvasElement): Painter {
 		free: () => {}
 	};
 }
-export const painterFor = (canvas: HTMLCanvasElement, simple: boolean): Painter => (simple ? undefined : webgl(canvas)) ?? plain(canvas);
+/** `ink`: für hellen Grund. Dort addiert sich Licht zu Weiß, deshalb decken die Punkte statt zu leuchten. */
+export const painterFor = (canvas: HTMLCanvasElement, simple: boolean, ink = false): Painter => (simple ? undefined : webgl(canvas, ink)) ?? plain(canvas, ink);

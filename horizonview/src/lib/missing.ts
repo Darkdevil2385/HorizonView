@@ -37,7 +37,7 @@ export function findMissing(d: Dashboard, exists: (id: string) => boolean): Miss
 			if (!uses.some((u) => u.card === use.card)) uses.push(use);
 			found.set(id, uses);
 		});
-	look({ weather: d.weather, climate: d.climate, panel: d.panel, hints: d.hints, header: d.header, quick: d.quick }, {});
+	look({ weather: d.weather, climate: d.climate, panel: d.panel, hints: d.hints, header: d.header, quick: d.quick, assist: d.assist }, {});
 	for (const v of d.views) for (const card of allCards(v)) look([card.type === 'stack' ? undefined : card.config, card.frame], { view: v.id, card: card.id, type: card.type });
 	return [...found].map(([id, uses]) => ({ id, uses })).sort((a, b) => a.id.localeCompare(b.id));
 }

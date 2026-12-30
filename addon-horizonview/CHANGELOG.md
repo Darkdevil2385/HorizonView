@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.0.12
+
+### Deutsch
+
+**Vereinfacht**
+
+- **Meldungen aus Home Assistant verständlich**: Statt „Login attempt failed“ steht unter der Glocke jetzt, was passiert ist: ob der Versuch aus dem Internet oder aus deinem Heimnetz kam, dass er abgewiesen wurde und ob du etwas tun musst. Auch gesperrte Adressen und Integrationen, die nicht starten, werden erklärt.
+- **Müllabfuhr**: Alle Tonnen zeigen die Tage bis zur Abholung, etwa **in 3 Tagen**. Auf Wunsch erscheint stattdessen der Wochentag, und du bestimmst mit **Wochentag anzeigen**, ab wann. Als Wort im Kalendereintrag gehen mehrere mit Komma.
+
+**Neu und geändert**
+
+- **Sprachassistent auf dem Dashboard**: Ein funkelnder Lichtschweif fliegt über dein Dashboard. Tippst du auf den Knopf in der Ecke, wird daraus Punkt für Punkt ein Tier, das auf dem Gesprächsfenster sitzt, atmet und blinzelt. Dort schreibst oder sprichst du. Die Antworten kommen vom Sprachassistenten deines Home Assistant. Einschalten unter **Einstellungen → Sprachassistent**, sonst bleibt alles, wie es war.
+- **Fünf Tiere oder dein eigenes Bild**: Katze, Hund, Tiger, Hirsch und Eule stehen zur Wahl. Oder du lädst dein Haustier, ein Maskottchen oder ein Logo hoch und stellst es gleich dort frei. Aussehen, Farben, Größe, Tempo, Höhe und wann der Schweif fliegt, stellst du einzeln ein.
+- **Sprechen**: Browser geben das Mikrofon nur über https frei. Am Wandgerät mit Linux geht es mit der Kiosk-App ab 0.3.5. Sonst wählst du ein Sprachgerät aus Home Assistant. Schreiben geht überall. Hört das Mikrofon nichts, sagt dir das Fenster, woran es liegen kann.
+- **Gesprochene Timer**: Stellst du einen Timer an einem Sprachgerät, erscheint er auch in HorizonView: in der Karte **Timer**, im **Schnelltimer** und in **Gerade wichtig**. Dort kannst du ihn anhalten, verlängern und beenden. Das Sprachgerät muss seine Timer in Home Assistant als Timer-Liste (`timer_list`) führen. Ausschalten kannst du es mit **Gesprochene Timer zeigen**.
+- **Direkt ins Protokoll**: Tippe auf eine Meldung aus Home Assistant, und das Protokoll öffnet sich in HorizonView genau an der passenden Stelle. Du findest es auch über die Suche. Sehen können es nur Administratoren.
+
+**Behoben**
+
+- Von zwei gleich benannten Einträgen erschien nur einer: bei Tonnen, Kinderaufgaben, Belohnungen, Morgen-Checkliste und Listen.
+- Eine Timer-Karte, die nur Timer aus Home Assistant zeigt und sich sonst ausblendet, blieb leer stehen, wenn anderswo ein HorizonView-Timer lief.
+- Auf Englisch heißen die vorgeschlagenen Tonnen der Müllabfuhr jetzt auch englisch.
+
+### English
+
+**Simplified**
+
+- **Home Assistant notifications in plain words**: Instead of “Login attempt failed”, the bell now tells you what happened: whether the attempt came from the internet or your home network, that it was rejected, and whether you need to do anything. Blocked addresses and integrations that do not start are explained too.
+- **Waste collection**: All bins show the days until collection, for example **in 3 days**. If you prefer, the weekday appears instead, and **Show the weekday** sets from when. The word in the calendar entry can be several, separated by commas.
+
+**New and changed**
+
+- **Voice assistant on the dashboard**: A sparkling trail of light flies over your dashboard. Tap the button in the corner and, dot by dot, it turns into an animal that sits on the chat window, breathes and blinks. There you write or speak. The answers come from the voice assistant of your Home Assistant. Turn it on under **Settings → Voice assistant**, otherwise everything stays as it was.
+- **Five animals or your own picture**: Choose a cat, dog, tiger, stag or owl. Or upload your pet, a mascot or a logo and cut it out right there. Appearance, colours, size, speed, height and when the trail flies can all be set individually.
+- **Speaking**: Browsers only allow the microphone over https. On a Linux wall device it works with the kiosk app from 0.3.5. Otherwise choose a voice device from Home Assistant. Writing works everywhere. If the microphone hears nothing, the window tells you what may be wrong.
+- **Spoken timers**: Set a timer on a voice device and it also appears in HorizonView: in the **Timer** card, in the **quick timer** and in **Important now**. You can pause, extend and stop it there. The voice device has to keep its timers in Home Assistant as a timer list (`timer_list`). Turn it off with **Show spoken timers**.
+- **Straight to the log**: Tap a Home Assistant notification and the log opens inside HorizonView at the matching entry. You can also find it through the search. Only administrators can see it.
+
+**Fixed**
+
+- Of two entries with the same name only one appeared: for bins, chores, rewards, the morning checklist and lists.
+- A timer card that only shows timers from Home Assistant and hides itself otherwise stayed visible but empty while a HorizonView timer was running elsewhere.
+- In English the suggested waste bins now have English names.
+
 ## 1.0.9
 
 ### Deutsch

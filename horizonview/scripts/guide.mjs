@@ -26,6 +26,17 @@ const ownCss = (lang) => /```css\n([\s\S]*?)```/.exec(readFileSync(join(root, 'g
 const PC = [1440, 900];
 const WALL = [1280, 800];
 const PHONE = [390, 844];
+/** Gezeichneter Roboter als Beispiel für ein eigenes Bild */
+const ROBOT = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900"><rect x="330" y="60" width="40" height="110" rx="20" fill="#8a97a8"/><circle cx="350" cy="60" r="34" fill="#ff5a4d"/><g fill="#f4a63a"><rect x="170" y="160" width="360" height="280" rx="70"/><rect x="110" y="480" width="80" height="200" rx="40"/><rect x="510" y="480" width="80" height="200" rx="40"/></g><rect x="215" y="230" width="270" height="130" rx="60" fill="#17212f"/><g fill="#58e6ff"><circle cx="285" cy="295" r="34"/><circle cx="415" cy="295" r="34"/></g><rect x="210" y="460" width="280" height="270" rx="50" fill="#d98a22"/><rect x="260" y="510" width="180" height="110" rx="24" fill="#2b3a50"/><g fill="#8a97a8"><rect x="230" y="740" width="90" height="120" rx="30"/><rect x="380" y="740" width="90" height="120" rx="30"/></g></svg>')}`;
+/** Alle Tiere nebeneinander: jedes einmal setzen lassen und von der Zeichenfläche abnehmen */
+const ANIMALS = `app.dash.look.mode = 'dark'; app.dash.assist = { on: true, size: 100 }; await W(500); document.querySelector('.orb').click(); await W(6000);
+	const row = document.createElement('div'); row.className = 'zoo'; row.style.cssText = 'position:fixed;z-index:999;left:0;top:0;width:1120px;height:330px;display:flex;align-items:flex-end;justify-content:space-evenly;padding:0 10px 64px;background:linear-gradient(120deg,#1b2340,#3a2440)';
+	for (const [form, de, en] of [[undefined, 'Katze', 'Cat'], ['dog', 'Hund', 'Dog'], ['tiger', 'Tiger', 'Tiger'], ['stag', 'Hirsch', 'Stag'], ['owl', 'Eule', 'Owl']]) {
+		app.dash.assist = { on: true, size: 100, form }; await W(3000);
+		const copy = await new Promise((done) => { const look = () => { const from = [...document.querySelectorAll('canvas')].find((c) => getComputedStyle(c).zIndex === '81'); const c = document.createElement('canvas'); [c.width, c.height] = [from.width, from.height]; const g = c.getContext('2d'); g.drawImage(from, 0, 0); const { data } = g.getImageData(0, 0, c.width, c.height); const [xs, ys] = [new Uint32Array(c.width), new Uint32Array(c.height)]; for (let i = 3; i < data.length; i += 4) if (data[i] > 90) (xs[(i >> 2) % c.width]++, ys[Math.floor((i >> 2) / c.width)]++); const full = (n) => n > 7; const [l, t, ri, b] = [xs.findIndex(full), ys.findIndex(full), xs.findLastIndex(full), ys.findLastIndex(full)]; if (ri < 0) return requestAnimationFrame(look); const p = 14; const o = document.createElement('canvas'); [o.width, o.height] = [ri - l + 2 * p, b - t + 2 * p]; o.getContext('2d').drawImage(c, p - l, p - t); o.style.cssText = 'display:block;height:' + 256 + 'px;margin-bottom:-13px'; done(o); }; requestAnimationFrame(look); });
+		const box = document.createElement('div'); box.style.cssText = 'position:relative;z-index:1'; const name = document.createElement('div'); name.textContent = document.documentElement.lang.startsWith('en') ? en : de; name.style.cssText = 'position:absolute;top:calc(100% + 18px);left:0;right:0;text-align:center;font-weight:600;font-size:17px;color:#fff'; box.append(copy, name); row.append(box);
+	}
+	const edge = document.createElement('div'); edge.style.cssText = 'position:absolute;left:20px;right:20px;bottom:14px;height:50px;border-radius:18px;background:#ffffff1f;border:1px solid #ffffff33'; row.prepend(edge); document.body.append(row)`;
 const open = (panel) => `app.panel = ${JSON.stringify(panel)}`;
 const settings = (page, more = '') => ({ size: PC, run: `app.editing = true; ${more}; ${open({ kind: 'settings', page })}`, clip: 'aside', tall: true });
 /** Fenster in der Mitte: nur das Fenster mit etwas Rand */
@@ -65,6 +76,7 @@ const SHOTS = {
 	search: { size: PC, run: open({ kind: 'search' }), ...WINDOW },
 	quick: { size: PC, run: open({ kind: 'quick' }), ...WINDOW },
 	notices: { size: PC, run: open({ kind: 'notices' }), ...WINDOW },
+	log: { size: PC, run: open({ kind: 'log', place: { text: '(203.0.113.7)' } }), ...WINDOW },
 	timer: { size: PC, run: open({ kind: 'timer' }), ...WINDOW },
 	flows: { size: PC, run: open({ kind: 'flows' }), ...WINDOW },
 	edit: { size: PC, run: 'app.editing = true' },
@@ -93,6 +105,11 @@ const SHOTS = {
 	'floorplan-own': { size: PC, run: `${edit('floorplan', 'content')}; ${OWN}; await W(500); [...document.querySelectorAll('aside button')].find((b) => /Grundriss (bearbeiten|zeichnen)|floor plan/i.test(b.textContent)).click(); await W(600); document.querySelectorAll('.studio .tools button')[4].click()`, slow: true },
 	trouble: { size: PC, run: `setTimeout(() => { throw new TypeError("Cannot read properties of undefined (reading 'temperature')"); }); await W(500); document.querySelector('.trouble button.primary, .trouble .btn')?.click(); await W(200); document.querySelector('.trouble details').open = true`, clip: '.trouble', pad: 26 },
 	translate: { size: PC, run: `app.demoWords.fr = { code: 'fr', name: 'Français', texts: {}, own: { 'Abbrechen': 'Annuler', 'Abfall': 'Déchets', 'Abgelaufen': 'Expiré', 'Akku': 'Batterie', 'Akkustand': 'Niveau de batterie', 'Fertig': 'Terminé', 'Aktion': 'Action', 'Heute': 'Aujourd’hui', 'Alles aus': 'Tout éteindre' } }; app.translating = 'fr'; await W(1500); [...document.querySelectorAll('.translate .tools .chip')].pop().click()`, slow: true },
+	'settings-assist': settings('assist', `app.dash.assist = { on: true, fly: 'called' }`),
+	'assist-fly': { size: PC, run: `app.dash.look.mode = 'dark'; app.dash.assist = { on: true, size: 150 }; await W(6500)` },
+	'assist-animals': { size: PC, clip: '.zoo', pad: -2, run: ANIMALS },
+	'assist-image': { size: PC, clip: '.sheet', pad: 225, run: `app.dash.look.mode = 'dark'; app.dash.assist = { on: true, size: 74, form: 'image', image: ${JSON.stringify(ROBOT)} }; await W(500); document.querySelector('.orb').click(); await W(300); document.querySelector('.sheet .chip').click(); await W(6500)` },
+	assist: { size: PC, clip: '.sheet', pad: 225, run: `app.dash.look.mode = 'dark'; app.dash.assist = { on: true, size: 74 }; await W(500); document.querySelector('.orb').click(); await W(300); document.querySelector('.sheet .chip').click(); await W(6500)` },
 	announce: { size: PC, run: `app.settings = { ...app.settings, announce: { on: true } }; ${open({ kind: 'announce' })}`, ...WINDOW },
 	yaml: yaml('text'),
 	'yaml-error': yaml(`text.replace('name: Start', 'name:Start').replace('type: weather', 'type: wether')`),
@@ -256,7 +273,7 @@ async function take(lang, names) {
 			// Nebeneinander offene Fenster bremst der Browser: Bewegungen gleich zu Ende bringen, endlose laufen weiter
 			await page.js(`document.activeElement?.blur(); await document.fonts.ready; for (const a of document.getAnimations()) try { a.finish(); } catch {}`);
 			await wait(150);
-			const clip = s.clip && (await page.js(`const r = document.querySelector('${s.clip}').getBoundingClientRect(); const p = ${s.pad ?? 6}; const y = Math.max(0, r.y - p); return { x: r.x - p, y, width: r.width + 2 * p, height: Math.min(innerHeight, r.bottom + p) - y }`));
+			const clip = s.clip && (await page.js(`const r = document.querySelector('${s.clip}').getBoundingClientRect(); const p = ${s.pad ?? 6}; const [x, y] = [Math.max(0, r.x - p), Math.max(0, r.y - p)]; return { x, y, width: Math.min(innerWidth, r.right + p) - x, height: Math.min(innerHeight, r.bottom + p) - y }`));
 			await page.shot(join(dir, `${name}.webp`), clip);
 			made++;
 		} catch (error) {

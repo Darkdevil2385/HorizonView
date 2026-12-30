@@ -43,7 +43,7 @@
 					<span class="grow names"><b class="cut">{r.kid.name}</b><small>{!r.tasks.length ? t('Heute nichts zu tun') : open ? t('{done} von {n} geschafft', { done: r.done, n: r.tasks.length }) : t('Alles geschafft!')}</small></span>
 					{#if counts}<button class="chip stars" aria-label={t('Punkte von {name}: {n}', { name: r.kid.name, n: family.state.scores[r.kid.key] ?? 0 })} onclick={() => app.more('chores', config, r.kid.key)}><Icon name="mdi:star" size={16} />{family.state.scores[r.kid.key] ?? 0}</button>{/if}
 				</div>
-				{#each shown as x (x.name)}
+				{#each shown as x, n (n)}
 					<button class={['task', { done: x.done }]} role="checkbox" aria-checked={x.done} onclick={() => flip(r.kid, x, open === 1)}>
 						<span class="pic"><Icon name={x.done ? 'mdi:check-bold' : taskIcon(x)} size={19} /></span>
 						<span class="grow text">{x.name}{#if x.weekly || x.once}<small>{x.weekly ? t('diese Woche') : t('wer zuerst kommt')}</small>{/if}</span>

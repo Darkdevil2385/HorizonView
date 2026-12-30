@@ -9,7 +9,7 @@ import { activeSource, appOf } from '../src/cards/media/apps';
 import { atHome, distanceKm, travelMinutes } from '../src/cards/presence/logic';
 import { cheapestWindow, sensorSlots } from '../src/cards/price/logic';
 import { detectVehicle } from '../src/cards/vehicle/profiles';
-import { nextPickups } from '../src/cards/waste/logic';
+import { defaultTypes, nextPickups, whenText } from '../src/cards/waste/logic';
 import { card, column, dashboard, findCard, move, moveToView, removeCard, row, slug, view } from '../src/lib/layout/tree';
 
 const e = (id: string, state: string, attributes = {}): any => ({ entity_id: id, state, attributes });
@@ -88,6 +88,15 @@ describe('Kalender und Müll', () => {
 		const types = [{ name: 'Papier' }];
 		expect(nextPickups(events, types, '10:00', new Date(2026, 11, 24, 9))[0].days).toBe(0);
 		expect(nextPickups(events, types, '10:00', new Date(2026, 11, 24, 10))[0].days).toBeUndefined();
+	});
+	it('nennt bei der Abholung die Tage und nach Wunsch den Wochentag', () => {
+		const now = new Date(2026, 11, 30, 9);
+		const all = (weekday?: string | number) => [0, 1, 2, 3, 6, 7, 23].map((d) => whenText(new Date(2026, 11, 30 + d), now, weekday));
+		const days = ['Heute', 'Morgen', 'in 2 Tagen', 'in 3 Tagen', 'in 6 Tagen', 'in 7 Tagen', 'in 23 Tagen'];
+		for (const off of [undefined, '', 0, 'x']) expect(all(off)).toEqual(days);
+		expect(all('3')).toEqual(['Heute', 'Morgen', 'Freitag', 'Samstag', ...days.slice(4)]);
+		expect(all(6)).toEqual(['Heute', 'Morgen', 'Freitag', 'Samstag', 'Dienstag', ...days.slice(5)]);
+		expect(all('all').slice(4)).toEqual(['Dienstag', expect.stringContaining('6. Jan'), expect.stringContaining('22. Jan')]);
 	});
 });
 
@@ -175,4 +184,21 @@ it('Müll: eine neue Tonne ohne Namen stört nicht und nimmt keinen fremden Term
 	const now = new Date(2026, 11, 24, 8, 0);
 	const events = [{ summary: 'Biotonne', start: new Date(2026, 11, 26) }] as any;
 	expect(nextPickups(events, [{} as any, { name: 'Bio' } as any], '10:00', now).map((x) => x.days)).toEqual([2, undefined]);
+});
+
+it('Tonnen: mehrere Wörter mit Komma, übliche Tonnen auch in anderen Sprachen', async () => {
+	const now = new Date(2026, 11, 24, 9);
+	const on = (summary: string, day: number) => ({ summary, start: new Date(2026, 11, day), end: new Date(2026, 11, day + 1), allDay: true }) as any;
+	expect(nextPickups([on('Grünschnitt', 26)], [{ name: 'Garten', match: 'Laub, grün' }], '10:00', now)[0].days).toBe(2);
+	expect(nextPickups([on('Grünschnitt', 26)], [{ name: 'Garten', match: ' , ' }], '10:00', now)[0].days).toBeUndefined();
+	const { setLanguage } = await import('../src/lib/i18n');
+	const { EN } = (await import('../src/lib/en')) as any;
+	expect(defaultTypes().map((x) => [x.name, x.match])).toContainEqual(['Restmüll', 'Rest']);
+	setLanguage('en', EN ?? { Restmüll: 'General waste' });
+	try {
+		expect(defaultTypes()[0].name).toBe('General waste');
+		for (const word of ['Restmüll', 'Residual waste', 'General Waste Collection']) expect(nextPickups([on(word, 27)], defaultTypes(), '10:00', now)[0]).toMatchObject({ days: 3, type: { name: 'General waste' } });
+	} finally {
+		setLanguage('de');
+	}
 });

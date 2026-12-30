@@ -43,7 +43,7 @@
 	</section>
 	<section class="glass sheet" style:--kid={kid.color}>
 		<span class="label">{t('Belohnungen')}</span>
-		{#each rewards as r (r.name)}
+		{#each rewards as r, n (n)}
 			{const enough = $derived(score >= r.points)}
 			<div class="reward">
 				<span class={['pic', { enough }]}><Icon name={r.icon} /></span>

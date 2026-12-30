@@ -7,7 +7,7 @@ import { haRow, ownRow, presetMs, type Preset, type Row } from './rows';
 
 /** Alle Timer dieser Karte, was zuerst abläuft steht vorn. Ruhende aus Home Assistant kommen zuletzt. */
 export function rowsOf(config: Config, now: number): Row[] {
-	const own = config.own === false ? [] : shared.timers.map((x) => ownRow(x, shared.now));
+	const own = config.own === false ? [] : shared.seen(config).map((x) => ownRow(x, shared.now));
 	const rest = ((config.entities ?? []) as string[]).map((id) => haRow(id, ha.get(id), now));
 	const rank = (r: Row) => (r.state === 'idle' ? 1 : 0);
 	return [...own, ...rest].sort((a, b) => rank(a) - rank(b) || (rank(a) ? 0 : a.left - b.left));

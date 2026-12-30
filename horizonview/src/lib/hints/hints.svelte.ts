@@ -3,7 +3,7 @@ import { untrack } from 'svelte';
 import { find } from '$cards/find';
 import { airNow } from '$cards/air/air.svelte';
 import { watchEvents } from '$cards/calendar/events';
-import { DEFAULT_TYPES, nextPickups, WASTE, type WasteType } from '$cards/waste/logic';
+import { defaultTypes, nextPickups, WASTE, type WasteType } from '$cards/waste/logic';
 import type { CalEvent } from '$cards/calendar/events';
 import type { Sight } from '$cards/cameras/logic';
 import { app, server } from '$lib/app.svelte';
@@ -47,7 +47,7 @@ class Hints {
 			const own = cards.filter((c) => c.type === 'waste').map((c) => c.config);
 			const calendars = own.flatMap((c) => (c.calendars ?? []) as string[]).filter(Boolean);
 			const list = calendars.length ? calendars : untrack(() => find('calendar', WASTE));
-			return list.length ? JSON.stringify({ calendars: [...new Set(list)], types: own.find((c) => c.types?.length)?.types ?? DEFAULT_TYPES, until: own.find((c) => c.until)?.until }) : '';
+			return list.length ? JSON.stringify({ calendars: [...new Set(list)], types: own.find((c) => c.types?.length)?.types ?? defaultTypes(), until: own.find((c) => c.until)?.until }) : '';
 		});
 		const today = $derived(startOfDay(app.now).getTime());
 		$effect(() => {

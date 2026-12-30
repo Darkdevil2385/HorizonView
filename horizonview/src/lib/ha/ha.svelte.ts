@@ -179,6 +179,12 @@ class HomeAssistant {
 		return this.backend!.send<T>(message);
 	}
 
+	/** Ton vom Mikrofon über die offene Verbindung */
+	sendAudio(data: Uint8Array) {
+		const socket = this.connection?.socket;
+		if (socket?.readyState === WebSocket.OPEN) socket.send(data as Uint8Array<ArrayBuffer>);
+	}
+
 	/** Dauerhafte Abfrage. Die Rückgabe beendet sie, auch wenn sie noch gar nicht läuft. Mit `onError` kümmert sich der Aufrufer selbst um Fehler und Wiederholung. */
 	subscribe<T = any>(message: Record<string, unknown>, onData: (data: T) => void, onError?: (error: any) => void): () => void {
 		let stop: (() => void) | undefined;
@@ -263,6 +269,7 @@ class HomeAssistant {
 		this.userName = 'Alex';
 		this.userId = '1';
 		await this.use(demo);
+		this.watchNotices();
 	}
 
 	private async use(backend: Backend) {

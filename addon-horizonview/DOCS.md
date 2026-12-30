@@ -41,7 +41,7 @@ Viele Karten öffnen beim Antippen ein Fenster mit weiteren Werten und Einstellu
 
 Im Energie-Fenster stehen Werte, die HorizonView bei deinen Geräten findet, z. B. Akkutemperatur, Wallbox und Stromkosten. Fehlt etwas, trägst du es in den Einstellungen der Karte unter **Werte im Fenster** ein.
 
-Die Einstellung **Nebeneinander** bei Müll, Listen und Personen legt fest, wie viele Einträge in einer Reihe stehen. Mit 2 werden aus vier Tonnen 2 × 2.
+Die Einstellung **Nebeneinander** bei Müll, Listen und Personen legt fest, wie viele Einträge in einer Reihe stehen. Mit 2 werden aus vier Tonnen 2 × 2. Bei der Müllabfuhr bestimmst du mit **Wochentag anzeigen**, ab wann statt der Tage der Wochentag erscheint.
 
 Fenster öffnen sich in der Mitte. Unter Einstellungen → Kopfzeile und Menü → **Fenster öffnen sich** gibt es sie auch am rechten Rand.
 
@@ -75,7 +75,7 @@ Fenster öffnen sich in der Mitte. Unter Einstellungen → Kopfzeile und Menü �
 - **Zeitbalken**: zeigt, wann ein Gerät an, offen oder zuhause war. **Ein Balken je** Gerät oder Tag, rechts die Dauer oder Anzahl. Messwerte wie Watt zählen ab dem Wert, den du unter **Zählt als an ab** einstellst. Tippe auf einen Balken für die genauen Zeiten.
 - **Anzeige**: **Darstellung → Ringe ineinander** zeigt mehrere Sensoren auf einmal, der erste liegt außen.
 - **Stil**: Milchglas, Flach, Umriss oder Erhaben, für alle Karten in den Einstellungen unter **Aussehen → Alle Karten** oder je Karte unter **Aussehen**.
-- **Timer**: Küchentimer, die auf allen Geräten gleichzeitig laufen. Unter **Schnellwahl** legst du deine üblichen Zeiten an, das Plus stellt eine eigene Dauer. Läuft einer ab, erscheint der Hinweis auf jeder Seite des Dashboards, das eine Timer-Karte hat. Einen Ton erlaubt der Browser erst, wenn auf dem Gerät einmal getippt wurde. Unter **Nachricht ans Handy** meldet sich HorizonView auch ohne offenes Dashboard.
+- **Timer**: Küchentimer, die auf allen Geräten gleichzeitig laufen. Unter **Schnellwahl** legst du deine üblichen Zeiten an, das Plus stellt eine eigene Dauer. Läuft einer ab, erscheint der Hinweis auf jeder Seite des Dashboards, das eine Timer-Karte hat. Einen Ton erlaubt der Browser erst, wenn auf dem Gerät einmal getippt wurde. Unter **Nachricht ans Handy** meldet sich HorizonView auch ohne offenes Dashboard. Timer, die du einem Sprachgerät von Home Assistant ansagst, erscheinen von selbst mit und lassen sich anhalten, verlängern und beenden. Klingeln tut dabei das Sprachgerät. Abschalten: **Gesprochene Timer zeigen**, in der Karte unter den weiteren Einstellungen und getrennt davon für den Schnelltimer unter **Kopfzeile und Menü**.
 - **Countdown und Geburtstage**: eigene Tage, Feste und Termine aus Kalendern. Bei **Geburtstag** trägst du das Datum der Geburt ein, dann steht das Alter dabei. **Vorfreude ab** zeigt einen Balken, der sich bis zum Tag füllt.
 - **Pinnwand**: Zettel für alle. Jeder angemeldete Benutzer kann sie lesen, ändern und löschen. Karten mit demselben **Namen der Pinnwand** zeigen dieselben Zettel.
 - **Gäste-WLAN**: QR-Code zum Scannen. Der Code entsteht im Browser. Das Passwort steht im Dashboard und in seiner Sicherung, trag deshalb nur das Gäste-WLAN ein. Mit **QR-Code vom Router** geht es ohne Passwort, wenn dein Router ein Bild liefert.
@@ -258,10 +258,17 @@ HorizonView erkennt selbst, was gerade wichtig ist. Es steht unter der Glocke ob
 - **Knopf**: Wo es passt, erledigst du es gleich, zum Beispiel „Schließen“ beim Garagentor. Dabei fragt HorizonView nach.
 - **Haken**: Erledigt. Das gilt auf allen Geräten, bis es wieder vorkommt. Andere Geräte merken es nach spätestens fünf Minuten.
 - **Kameras** meldet auf Wunsch, wenn eine Kamera eine Person, ein Paket, ein Fahrzeug, ein Tier oder Bewegung erkennt oder jemand klingelt. **Ansehen** öffnet das Livebild. Einschalten unter Einstellungen → **Hinweise** → **Kameras**, dort wählst du auch, was und welche Kameras gemeldet werden.
+- **Meldungen aus Home Assistant** wie eine fehlgeschlagene Anmeldung erklärt HorizonView in einfachen Worten. Steht dazu etwas im Protokoll, öffnet ein Tippen darauf das Protokoll an der passenden Stelle. Das Protokoll findest du auch über die Suche. Sehen können es nur Administratoren.
 - **Nicht mehr melden**: Hinweis antippen, dann die durchgestrichene Glocke neben dem Gerät.
 - **Einstellungen → Hinweise**: Jede Art einzeln an oder aus, mit eigenen Zeiten. Unter **Eigene Hinweise** legst du fest, bei welchem Gerät und Zustand welcher Text und welcher Knopf erscheint.
 - **Karte „Hinweise“**: für die Startseite. Mit **Karte ausblenden** erscheint sie nur, wenn es etwas gibt.
 - HorizonView zeigt die Hinweise nur im Dashboard. Es schickt nichts aufs Handy und ersetzt keinen Rauch- oder Einbruchalarm.
+
+## Mit dem Haus reden
+
+Unter Einstellungen → **Sprachassistent** schaltest du einen Lichtschweif ein, der über das Dashboard fliegt. Tippst du auf den Knopf in der Ecke, wird er auf dem Gesprächsfenster zu einer sitzenden Katze, und du schreibst oder sprichst mit dem Sprachassistenten deines Home Assistant. Er schaltet nur, was dort für ihn freigegeben ist. Die PIN aus HorizonView fragt er nicht ab.
+
+Das Mikrofon geben Browser nur über https frei. Am Wandgerät geht es mit der Kiosk-App ab 0.3.5, sonst über ein Sprachgerät, das du in den Einstellungen auswählst. Kommt beim Zuhören nur Stille an, sagt dir das Gesprächsfenster, dass wohl kein Mikrofon angeschlossen ist.
 
 ## Durchsagen
 
@@ -496,7 +503,7 @@ Both are stored in Home Assistant and run without an open dashboard. Only admins
 - **Weekly plan**: draw times for heating, lights, plugs, switches and fans as bars across the week. Tap or drag on a free spot to add a time, drag a bar or its edge to change it, copy a day to others or the whole plan to other devices. Heating is lowered or turned off in between. Each plan is an automation in Home Assistant and also runs without an open dashboard; only an administrator can create it. Manual changes last until the next time in the plan.
 - **Sun and moon**: path of the sun, sunrise and sunset, day length, golden hour and moon phase. Calculated on your device from the location set in Home Assistant.
 - **Foldable sections**: give a row a heading while editing and choose next to it whether it can be folded and how it starts. Each device remembers what is open.
-- **Timer**: kitchen timers that run on all devices at once, with quick picks, own durations, sound and an optional phone notification. The browser only allows sound once the device has been tapped.
+- **Timer**: kitchen timers that run on all devices at once, with quick picks, own durations, sound and an optional phone notification. The browser only allows sound once the device has been tapped. Timers you ask a Home Assistant voice device for show up by themselves and can be paused, extended and stopped. The voice device does the ringing. To turn this off: **Show spoken timers**, in the card under the further settings and separately for the quick timer under **Header and menu**.
 - **Countdown and birthdays**: your own days, holidays and calendar events. For a birthday enter the date of birth to see the age.
 - **Pinboard**: notes for everyone, the same on every device. Every signed-in user can read, change and delete them.
 - **Guest Wi-Fi**: a QR code to scan, made in the browser. The password is stored in the dashboard and its backup, so use the guest Wi-Fi only.
@@ -586,10 +593,17 @@ HorizonView recognises on its own what matters right now. You find it under the 
 - **Button**: where it fits you can deal with it right away, for example “Close” for the garage door. HorizonView asks first.
 - **Tick**: done. This applies on all devices until it happens again. Other devices notice within five minutes.
 - **Cameras** can report when a camera detects a person, a package, a vehicle, an animal or motion, or when someone rings. **View** opens the live picture. Turn it on under Settings → **Hints** → **Cameras**, where you also choose what and which cameras are reported.
+- **Notifications from Home Assistant** such as a failed sign-in are explained in plain words. If the log has more on it, tapping the notification opens the log at the matching entry. You can also find the log through the search. Only administrators can see it.
 - **Stop reporting**: tap the hint, then the crossed-out bell next to the device.
 - **Settings → Hints**: every kind on or off, with your own times. Under **Own hints** you decide for which device and state which text and button appear.
 - **Card “Hints”**: for the start page. With **Hide the card** it only appears when there is something.
 - HorizonView shows hints only in the dashboard. It sends nothing to your phone and does not replace a smoke or burglar alarm.
+
+## Talk to your home
+
+Under Settings → **Voice assistant** you turn on a trail of light that flies over the dashboard. Tap the button in the corner and it turns into a cat sitting on the chat window, and you write or talk to the voice assistant of your Home Assistant. It only switches what is exposed to it there. It does not ask for the HorizonView PIN.
+
+Browsers only allow the microphone over https. On a wall device it works with the kiosk app from 0.3.5, otherwise with a voice device you choose in the settings. If only silence arrives while listening, the chat window tells you that there is probably no microphone connected.
 
 ## Announcements
 

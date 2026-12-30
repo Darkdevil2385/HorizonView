@@ -50,7 +50,7 @@
 			<div class="kid" style:--kid={r.kid.color}>
 				<div class="flex"><Face kid={r.kid} size={38} part={r.tasks.length ? r.done / r.tasks.length : 0} /><span class="grow names"><b class="cut">{r.kid.name}</b><small>{open ? t('{done} von {n} geschafft', { done: r.done, n: r.tasks.length }) : t('Fertig!')}</small></span>{#if !open && r.tasks.length}<Icon name="mdi:party-popper" size={24} />{/if}</div>
 				<div class={['steps', { list: config.view === 'list' }]}>
-					{#each r.tasks as x (x.name)}
+					{#each r.tasks as x, n (n)}
 						<button class={['step', { done: x.done, next: x.name === next }]} role="checkbox" aria-checked={x.done} onclick={() => flip(r.kid, x, open === 1)}>
 							<span class="pic"><Icon name={taskIcon(x)} size={config.view === 'list' ? 19 : 28} />{#if x.done}<span class="tick"><Icon name="mdi:check-bold" size={13} /></span>{/if}</span>
 							<span class="text">{x.name}</span>

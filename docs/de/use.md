@@ -35,7 +35,10 @@ HorizonView erkennt selbst, was gerade wichtig ist: Tor offen, Fenster offen bei
 - Der Knopf erledigt es gleich, z. B. **Schließen**.
 - Der Haken heißt „Erledigt“ und gilt auf allen Geräten.
 - **Kameras** meldet auf Wunsch, wenn eine Kamera eine Person, ein Paket, ein Fahrzeug, ein Tier oder Bewegung erkennt oder jemand klingelt. **Ansehen** öffnet das Livebild. Einschalten unter Einstellungen → **Hinweise** → **Kameras**, dort wählst du auch, was und welche Kameras gemeldet werden.
+- **Meldungen aus Home Assistant** wie eine fehlgeschlagene Anmeldung erklärt HorizonView in einfachen Worten. Steht dazu etwas im Protokoll, öffnet ein Tippen darauf das Protokoll an der passenden Stelle. Das Protokoll findest du auch über die Suche. Sehen können es nur Administratoren.
 - Was gemeldet wird, stellst du unter Einstellungen → **Hinweise** ein.
+
+![Protokoll an der passenden Stelle](../images/de/log.webp)
 
 Hinweise erscheinen nur im Dashboard. Sie ersetzen keinen Rauch- oder Einbruchalarm.
 
@@ -44,6 +47,8 @@ Hinweise erscheinen nur im Dashboard. Sie ersetzen keinen Rauch- oder Einbruchal
 <img src="../images/de/timer.webp" width="420" alt="Timer">
 
 Die Stoppuhr oben rechts. Eine Zeit antippen startet sofort, der Timer läuft auf allen Geräten gleichzeitig. Eigene Zeiten, Ton und eine Nachricht ans Handy stellst du unter Einstellungen → **Kopfzeile und Menü** ein.
+
+Sagst du einem Sprachgerät von Home Assistant einen Timer an, erscheint er hier ebenfalls, zu erkennen am sprechenden Kopf (im Bild „Kartoffeln“). Du kannst ihn anhalten, verlängern und beenden. Klingeln tut dann das Sprachgerät. Abschalten: **Gesprochene Timer zeigen**.
 
 ## Szenen und Abläufe
 
@@ -71,5 +76,37 @@ HorizonView legt dafür Automationen in Home Assistant an. Das kann nur ein Admi
 <img src="../images/de/announce.webp" width="420" alt="Durchsage">
 
 Schalte sie zuerst unter Einstellungen → **Durchsagen** ein. Danach schickst du aus der Schnellsteuerung einen Satz an alle anderen Bildschirme. Er erscheint groß und wird mit der Sprachausgabe von Home Assistant vorgelesen.
+
+## Mit dem Haus reden
+
+<img src="../images/de/assist-fly.webp" width="720" alt="Der Lichtschweif fliegt über das Dashboard">
+
+<img src="../images/de/assist.webp" width="420" alt="Gespräch mit dem Assistenten">
+
+Schalte unter Einstellungen → **Sprachassistent** den Assistenten ein. Ein Lichtschweif fliegt dann über dein Dashboard. Darunter bleibt alles bedienbar. Lieber ein Hund, ein Tiger, ein Hirsch oder eine Eule statt der Katze? Das wählst du unter **Gestalt**.
+
+1. Tippe auf den leuchtenden Knopf in der Ecke. Der Schweif fliegt zum Fenster, und daraus entsteht die Katze oder das Tier deiner Wahl.
+2. Schreib einen Satz oder tippe auf das Mikrofon, z. B. „Mach das Licht in der Küche an“.
+3. Schließe das Fenster, und es geht als Schweif weiter.
+
+**Fünf Tiere zur Auswahl**
+
+<img src="../images/de/assist-animals.webp" width="720" alt="Katze, Hund, Tiger, Hirsch und Eule auf dem Gesprächsfenster">
+
+**Dein eigenes Bild statt eines Tiers**
+
+<img src="../images/de/assist-image.webp" width="420" alt="Ein eigenes Bild sitzt auf dem Gesprächsfenster">
+
+1. Wähle unter **Gestalt** den Eintrag **Eigenes Bild**.
+2. Lade ein Bild hoch, z. B. dein Haustier, ein Maskottchen oder ein Logo.
+3. Hat das Bild einen Hintergrund, stellst du dein Motiv gleich frei: **Von selbst finden**, **Hintergrund weg** oder mit dem Pinsel. Dann auf **Fertig**.
+
+Mit **Aussehen** zeigst du das Bild in seinen Farben oder nur als Lichtpunkte. Größe, Höhe auf der Kante und **Spiegeln** stehen darunter.
+
+Du brauchst für die Gespräche einen Sprachassistenten in Home Assistant. Er schaltet nur, was du dort für ihn freigegeben hast.
+
+**Kein Mikrofon zu sehen?** Browser geben es nur über eine https-Adresse frei. Am Wandgerät geht es mit der [Linux-App](linux-app.md) ab 0.3.5. Sonst wählst du in den Einstellungen ein Sprachgerät aus Home Assistant, das zuhört. Schreiben geht immer.
+
+**Er hört dich nicht?** Kommt beim Zuhören etwa fünf Sekunden lang nur Stille an, steht im Gesprächsfenster ein Hinweis. Meist ist dann kein Mikrofon angeschlossen oder es ist ausgeschaltet. Viele Wandgeräte haben nur einen Eingang dafür. Kommt Ton an, aber keine Sprache, sprich etwas lauter oder näher am Gerät.
 
 Weiter mit [Alle Einstellungen](settings.md)

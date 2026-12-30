@@ -18,6 +18,7 @@
 	import { tapEmpty } from '$lib/ui/empty';
 	import Icon from '$lib/ui/Icon.svelte';
 	import Announcement from './shell/Announcement.svelte';
+	import Assistant from './shell/Assistant.svelte';
 	import Automation from './shell/Automation.svelte';
 	import Board from './shell/Board.svelte';
 	import Drawer from './shell/Drawer.svelte';
@@ -184,6 +185,7 @@
 		<Safe name="Schutz"><Guarding /></Safe>
 		<Safe name="Timer"><Ringing /></Safe>
 		<Safe name="Durchsage"><Announcement /></Safe>
+		<Safe name="Assistent"><Assistant /></Safe>
 		{#if app.panel}<svelte:boundary onerror={(e) => (trouble.note(e, `Fenster ${app.panel?.kind}`), setTimeout(() => (app.panel = undefined)))}><Drawer />{#snippet failed()}{/snippet}</svelte:boundary>{/if}
 		{#if app.editing}<EditBar />{/if}
 		{#if ha.status !== 'ready'}<div class="offline chip"><Icon name="mdi:wifi-off" />{t('Verbindung unterbrochen, neuer Versuch läuft')}</div>{/if}

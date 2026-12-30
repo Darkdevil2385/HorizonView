@@ -35,6 +35,13 @@ describe('Weitergabe', () => {
 		const found = leaks(dir, { keys: ['geheimer-schluessel'], words: ['Anna'], pictures: ['film.webp'] }).sort();
 		expect(found).toEqual(['.env: Schlüsseldatei', 'app/keys.json: Schlüsseldatei', 'app/media/film.webp: privates Bild', 'app/server.mjs: Schlüssel', 'schlecht.ts: „Anna“']);
 	});
+	it('erkennt ein privates Bild auch unter anderem Namen', () => {
+		const at = join(dir, 'umbenannt');
+		mkdirSync(at);
+		writeFileSync(join(at, 'sit-abc.webp'), 'eigene Katze');
+		writeFileSync(join(at, 'andere.webp'), 'andere Katze');
+		expect(leaks(at, { bytes: [Buffer.from('eigene Katze')] })).toEqual(['sit-abc.webp: privates Bild']);
+	});
 	it('im Quelltext stehen keine Zugangsschlüssel', () => {
 		const files = (at: string): string[] => readdirSync(at, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(at, e.name)) : [join(at, e.name)]));
 		const hits = ['server', 'src'].flatMap((d) => files(join(root, d))).filter((f) => /['"`][0-9a-f]{32}['"`]|eyJ[\w-]{20,}\./.test(readFileSync(f, 'utf8')));

@@ -6,7 +6,7 @@
 	import { shared } from '$lib/shared/shared.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
 	let { act }: { act: (find: string, fn: () => void) => () => void } = $props();
-	const next = $derived(nextTimer(shared.timers, shared.now));
+	const next = $derived(nextTimer(shared.seen(app.dash?.header), shared.now));
 	const open = $derived(act('header.timer', () => (app.panel = { kind: 'timer' })));
 </script>
 

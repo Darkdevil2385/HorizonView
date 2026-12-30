@@ -10,7 +10,7 @@
 	import Icon from '$lib/ui/Icon.svelte';
 	import { untrack } from 'svelte';
 	import Level from '../editor/Level.svelte';
-	import { findSettings, lookFields, menuFields, PAGES, panelOf, type Page, type PageId, type Scope } from '../editor/settings';
+	import { assistFields, findSettings, lookFields, menuFields, PAGES, panelOf, type Page, type PageId, type Scope } from '../editor/settings';
 
 	/** Übersicht: Suche und Bereiche mit dem, was dort gerade eingestellt ist */
 	let { query: start = '' }: { query?: string } = $props();
@@ -40,6 +40,7 @@
 			device: { '': t('Hell und dunkel wie Dashboard'), light: t('Immer hell'), dark: t('Immer dunkel') }[theme.device as string] ?? '',
 			dashboards: app.list.length > 1 ? t('{n} Dashboards', { n: app.list.length }) : t('Weitere anlegen'),
 			announce: app.settings.announce?.on ? t('An') : t('Aus'),
+			assist: dash.assist?.on ? list(t('An'), choice(assistFields, 'form', dash.assist.form)) : t('Aus'),
 			kiosks: t('Bildschirme mit der Kiosk-App'),
 			more: list(app.languages.find(([id]) => id === (app.settings.language ?? 'de'))?.[1], app.boot?.version && `HorizonView ${app.boot.version}`)
 		};

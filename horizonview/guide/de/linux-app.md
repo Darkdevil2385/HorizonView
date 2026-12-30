@@ -78,6 +78,7 @@ Bringt das Add-on eine neue Fassung mit, steht „Update“ am Gerät. **Aktuali
 | Problem | Lösung |
 |---|---|
 | „HorizonView ist gerade nicht erreichbar“ | Die App macht von selbst weiter, sobald HorizonView antwortet. Stimmt die Adresse nicht mehr, öffne das **Gerätemenü** → **Adresse ändern**. |
+| Mikrofon geht nicht | Die App gibt es nur deinem eigenen Dashboard und nur für den [Sprachassistenten](use.md#mit-dem-haus-reden). Nach der ersten Einrichtung starte das Gerät einmal neu. |
 | Kein Ton | **Anzeige und Ton** → anderen Tonausgang wählen und **Testton** drücken. Sitzt der Lautsprecher im Monitor, nimm HDMI. |
 | Der Bildschirm wird nur schwarz | Die Oberfläche lässt kein Abschalten zu. GNOME, KDE und X11 können es. |
 | Sonst etwas | Das Protokoll liegt am Gerät in `~/.config/horizonview-kiosk/log.txt`. |

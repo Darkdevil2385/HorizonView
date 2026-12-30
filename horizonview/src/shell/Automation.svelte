@@ -2,6 +2,7 @@
 	/** Wandpanel-Automatik: Startseite nach Ruhe, Abdunkeln, Befehle aus HA und Kamera-Fenster */
 	import { announce } from '$lib/announce/announce.svelte';
 	import { app } from '$lib/app.svelte';
+	import { assist } from '$lib/assist/assist.svelte';
 	import Live from '$lib/entity/Live.svelte';
 	import { ha } from '$lib/ha/ha.svelte';
 	import { isOn, nameOf } from '$lib/ha/format';
@@ -31,7 +32,7 @@
 	$effect(() => {
 		if (saver) startedAt = Date.now();
 	});
-	$effect(() => void (app.resting = saver || dimmed));
+	$effect(() => void ((app.resting = saver || dimmed), (app.dark = dimmed || (saver && night))));
 	let popup = $state.raw<Popup>();
 	/** 0: bleibt offen */
 	let until = $state(0);
@@ -75,6 +76,8 @@
 		now = Date.now();
 		if (popup && until && now >= until) popup = undefined;
 		const idle = (now - lastActivity) / 1000;
+		// Wer gerade mit dem Assistenten redet, tippt nicht, ist aber da
+		if (assist.phase !== 'idle') lastActivity = now;
 		if (app.editing || popup) return;
 		if (panel?.wake && isOn(ha.get(panel.wake))) lastSeen = now;
 		const alone = (now - Math.max(lastActivity, lastSeen)) / 1000;

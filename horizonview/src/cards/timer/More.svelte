@@ -30,7 +30,7 @@
 	<div class="quick">{#each [1, 3, 5, 10, 15, 20, 30, 45, 60, 90] as n (n)}<button type="button" class={['chip', { on: minutes === n && !time.s }]} aria-pressed={minutes === n && !time.s} onclick={() => (time = { h: Math.floor(n / 60), m: n % 60, s: 0 })}>{n} {t('Min')}</button>{/each}</div>
 	<button class="btn primary" disabled={!fine}><Icon name="mdi:play" size={18} />{t('Timer starten')}</button>
 </form>
-<Running />
+<Running {config} />
 <Here {config} />
 
 <style>

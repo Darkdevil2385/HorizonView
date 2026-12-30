@@ -99,10 +99,16 @@ function textAreas(): Plugin {
 	};
 }
 
+/** Die eigene Katze nur beim Entwickeln und mit `--mode own`, nie im Paket für andere */
+const catOf = (mode: string) => {
+	const own = join(root, 'private/cat/index.ts');
+	return ['development', 'own'].includes(mode) && existsSync(own) ? own : join(root, 'src/lib/assist/cat/index.ts');
+};
+
 export default defineConfig(({ mode }) => ({
 	base: './',
 	plugins: [onceEach(), svelte(), textAreas(), devApi(loadEnv(mode, root, '').HASS_URL ?? ''), inlineCss()],
-	resolve: { alias: { $lib: join(root, 'src/lib'), $cards: join(root, 'src/cards') } },
+	resolve: { alias: { $lib: join(root, 'src/lib'), $cards: join(root, 'src/cards'), $cat: catOf(mode) } },
 	build: { outDir: 'build/web', emptyOutDir: true, cssCodeSplit: false, modulePreload: false, target: 'es2022', license: { fileName: 'packages.json' } },
 	server: { port: 5180, strictPort: true, fs: { allow: [root] } },
 	test: { include: ['tests/**/*.test.ts'] }

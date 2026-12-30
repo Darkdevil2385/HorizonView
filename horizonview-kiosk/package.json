@@ -1,7 +1,7 @@
 {
 	"name": "horizonview-kiosk",
 	"productName": "HorizonView Kiosk",
-	"version": "0.3.4",
+	"version": "0.3.5",
 	"description": "Zeigt HorizonView am Wandgerät",
 	"private": true,
 	"type": "module",

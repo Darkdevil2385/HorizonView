@@ -35,6 +35,7 @@
 | create a second dashboard | [Dashboards and users](#dashboards-and-users) |
 | decide who sees what | [Dashboards and users](#dashboards-and-users) |
 | send sentences to all screens | [Announcements](#announcements) |
+| talk to your home and let a trail of light fly | [Voice assistant](#voice-assistant) |
 | control the Linux screen | [Wall devices](#wall-devices) |
 | make a backup or go back to an earlier version | [Backup, language and code](#backup-language-and-code) |
 | change the language | [Backup, language and code](#backup-language-and-code) |
@@ -132,6 +133,12 @@ Ask before switching, a PIN for devices, pages and editing, lock the screen. Eve
 <img src="../images/en/settings-announce.webp" width="420" alt="Announcements settings">
 
 On and off, sound, volume, voice, ready-made sentences and a time without sound.
+
+### Voice assistant
+
+<img src="../images/en/settings-assist.webp" width="420" alt="Voice assistant settings">
+
+Who answers, which figure flies and when, your own picture as the figure, colours, size, speed, position of the button, microphone, reading aloud and your own suggestions to tap. How to use it is explained under [Talk to your home](use.md#talk-to-your-home).
 
 ### Wall devices
 

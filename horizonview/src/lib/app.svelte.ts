@@ -10,6 +10,7 @@ import { isGood, nameOfLanguage, type LanguageAnswer, type LanguageInfo } from '
 import { copyCard, type Template } from './layout/transfer';
 import { findCard } from './layout/tree';
 import type { Flow, Scene } from './flows';
+import type { LogPlace } from './notices';
 import type { Plan } from './shutters';
 import type { Timer } from './timers';
 import type { WeekPlan } from './week';
@@ -119,6 +120,8 @@ export type Panel =
 	/** Gerätedatei für den Entwickler, `card`: Art der Karte */
 	| { kind: 'report'; card?: string; from?: Panel }
 	| { kind: 'notices' }
+	/** Protokoll von Home Assistant, `place`: gleich diese Stelle */
+	| { kind: 'log'; place?: LogPlace; from?: Panel }
 	| { kind: 'search' }
 	| { kind: 'announce' }
 	/** Schnelltimer */
@@ -140,6 +143,8 @@ class App {
 	saver = $state(false);
 	/** Bildschirmschoner an oder abgedunkelt: niemand schaut hin */
 	resting = $state(false);
+	/** Abgedunkelt oder nur die Nachtuhr: Es soll wirklich dunkel bleiben */
+	dark = $state(false);
 	saving = $state(false);
 	dirty = $state(false);
 	/** Seitenbereich rechts, auf dem Handy von unten */
@@ -159,7 +164,7 @@ class App {
 
 	view = $derived(this.dash?.views.find((v) => v.id === this.viewId) ?? this.dash?.views[0]);
 	/** Gerät oder Karte in einem Fenster vor dem Dashboard. Beim Bearbeiten bleibt es rechts, damit man die Änderung sieht. */
-	modal = $derived(!this.editing && this.dash?.look.window !== 'side' && ['entity', 'more', 'room', 'notices', 'search', 'announce', 'timer', 'quick', 'flows', 'views', 'dashboards', 'help'].includes(this.panel?.kind ?? ''));
+	modal = $derived(!this.editing && this.dash?.look.window !== 'side' && ['entity', 'more', 'room', 'notices', 'log', 'search', 'announce', 'timer', 'quick', 'flows', 'views', 'dashboards', 'help'].includes(this.panel?.kind ?? ''));
 	canUndo = $derived(this.undoStack.length > 0);
 	canRedo = $derived(this.redoStack.length > 0);
 

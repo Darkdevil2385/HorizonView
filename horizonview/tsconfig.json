@@ -10,7 +10,7 @@
 		"resolveJsonModule": true,
 		"allowImportingTsExtensions": true,
 		"types": ["vite/client", "svelte", "node"],
-		"paths": { "$lib/*": ["./src/lib/*"], "$cards/*": ["./src/cards/*"] }
+		"paths": { "$lib/*": ["./src/lib/*"], "$cards/*": ["./src/cards/*"], "$cat": ["./src/lib/assist/cat/index.ts"] }
 	},
 	"include": ["src", "server", "tests", "vite.config.ts", "vite.server.config.ts"]
 }

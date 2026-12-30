@@ -39,7 +39,7 @@
 	<div class="empty"><Icon name="mdi:clipboard-check-outline" />{t('Wähle eine Liste')}</div>
 {:else}
 	{#if config.add !== false}<form class="flex" onsubmit={add}><input class="field" placeholder={t('Neuer Eintrag')} aria-label={t('Neuer Eintrag')} bind:value={text} /><button class="round" aria-label={t('Hinzufügen')} disabled={!text.trim()}><Icon name="mdi:plus" /></button></form>{/if}
-	{#if quick.length}<div class="quick">{#each quick as q (q)}<button class="chip" aria-label={t('{item} hinzufügen', { item: q })} onclick={() => put(q)}><Icon name="mdi:plus" size={14} />{q}</button>{/each}</div>{/if}
+	{#if quick.length}<div class="quick">{#each quick as q, n (n)}<button class="chip" aria-label={t('{item} hinzufügen', { item: q })} onclick={() => put(q)}><Icon name="mdi:plus" size={14} />{q}</button>{/each}</div>{/if}
 	<div class={['list', { tiles: config.view === 'tiles', long: shown.length > 10 && config.view !== 'tiles' && !(Number(config.columns) > 1) }]} style:--n={Number(config.columns) || undefined}>
 		{#each shown as i (i.uid)}
 			{const date = $derived(dueDate(i))}
